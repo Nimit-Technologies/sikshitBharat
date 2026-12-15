@@ -1,0 +1,30 @@
+name: PR title
+
+# PRs into development are squash merged and the PR title becomes the commit
+# message, so the title must follow COMMIT_GUIDE.md. Branch protection requires
+# this check. Keep the pattern in sync with .husky/commit-msg.
+on:
+  pull_request:
+    branches: [production, development]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    name: PR title check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert)(\([a-z0-9-]+\))?!?: .{1,100}$'
+          # GitHub's Revert button titles its PR 'Revert "<original title>"'.
+          if printf '%s\n' "$TITLE" | grep -Eq "$pattern" || printf '%s\n' "$TITLE" | grep -Eq '^Revert "'; then
+            echo "OK: the PR title follows COMMIT_GUIDE.md."
+            exit 0
+          fi
+          echo "::error title=PR title::The PR title must follow COMMIT_GUIDE.md: type(scope): subject, for example feat(donor): add registration form. Edit the title and this check runs again."
+          echo "Current title: $TITLE"
+          exit 1

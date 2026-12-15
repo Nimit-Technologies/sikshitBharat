@@ -62,10 +62,11 @@ GitHub enforces these rules with branch protection on both branches:
 
 - **No direct pushes.** Every change goes through a pull request.
 - **1 approval** is required. A new push to the PR clears earlier approvals.
-- **CI must pass** (`Lint & format`, `Client build`, `Server start check`), and the PR must be up to date with its target branch.
+- **CI must pass** (`PR title check`, `Lint & format`, `Client build`, `Server start check`), and the PR must be up to date with its target branch.
 - **All review conversations** must be resolved before merging.
 - **No force-pushes and no deleting** either branch.
-- **`production` only:** only @its-pranjal can merge, and the `Source branch check` blocks PRs from any branch other than `development` or `hotfix/*`.
+- **`development` only:** squash merges only (linear history), so every commit on it is a checked PR title.
+- **`production` only:** the `Source branch check` blocks PRs from any branch other than `development` or `hotfix/*`. Merge releases with a merge commit, not a squash. Only @its-pranjal merges into `production`; that's a team rule, because GitHub can't restrict who merges on a personal-account repository.
 
 Repo admins can bypass these rules in an emergency. Don't, unless it truly is one.
 
@@ -80,21 +81,13 @@ git pull origin development          # bring in the latest work before opening t
 git push -u origin feature/donor-signup
 ```
 
-Open a PR into `development` and fill in the template. Keep PRs small and focused (aim for a few hundred lines). PRs are **squash merged**.
+Open a PR into `development` and fill in the template. Keep PRs small and focused (aim for a few hundred lines). PRs into `development` are **squash merged**, with the PR title as the commit message (see [COMMIT_GUIDE.md](COMMIT_GUIDE.md)).
 
 ## Commit messages
 
-Commits must follow [Conventional Commits](https://www.conventionalcommits.org/). A git hook rejects anything else.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`, for example `feat(donor): add registration form`. A git hook rejects anything else on your machine, and the `PR title check` does the same for PR titles on GitHub, because a PR title becomes the squash-merge commit.
 
-```
-feat(donor): add donor registration form
-fix(payout): round amounts to paise
-chore(server): bump prisma
-refactor(verification): extract Setu client
-docs: update setup steps
-```
-
-Types: `feat` `fix` `chore` `docs` `style` `refactor` `perf` `test` `build` `ci` `revert`.
+**Read [COMMIT_GUIDE.md](COMMIT_GUIDE.md)** for the types, scopes, good and bad examples, what the hooks check, and how to fix a mistake.
 
 ## Code style
 
@@ -183,6 +176,7 @@ server/src/
 
 CI runs on every PR into `development` and `production`:
 
+- PR title format (`PR title check`, see [COMMIT_GUIDE.md](COMMIT_GUIDE.md))
 - Lint and format check
 - Client production build
 - Server boot check (`/api/health`)
