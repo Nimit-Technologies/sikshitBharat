@@ -1,0 +1,10 @@
+# Enforce Conventional Commits: type(scope): message
+msg=$(head -n1 "$1")
+pattern='^(feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert)(\([a-z0-9-]+\))?!?: .{1,100}$'
+if ! echo "$msg" | grep -Eq "$pattern" && ! echo "$msg" | grep -Eq '^(Merge|Revert) '; then
+  echo "Commit message must follow Conventional Commits, e.g.:"
+  echo "  feat(donor): add registration form"
+  echo "  fix(payout): round amounts to paise"
+  echo "Allowed types: feat fix chore docs style refactor perf test build ci revert"
+  exit 1
+fi

@@ -1,0 +1,195 @@
+# Contributing to Sikshit Bharat
+
+## Project layout
+
+```
+client/   React + Vite frontend (JavaScript)
+server/   Express + Prisma backend (JavaScript)
+```
+
+The repo root holds the shared tooling: ESLint, Prettier, Husky hooks and CI.
+
+## First-time setup
+
+Use Node 22 (see `.nvmrc`).
+
+```powershell
+npm install                      # root: lint, format and git hooks
+npm --prefix client install
+npm --prefix server install
+```
+
+Copy the env templates and fill them in with **test/sandbox** keys. Ask the lead for shared values; they are kept in the team password manager, never in chat.
+
+```powershell
+Copy-Item client/.env.example client/.env
+Copy-Item server/.env.example server/.env
+```
+
+Each developer uses their **own local PostgreSQL database**. Then create the tables:
+
+```powershell
+npm --prefix server run db:migrate
+```
+
+Run both apps:
+
+```powershell
+npm --prefix server run dev
+npm --prefix client run dev
+```
+
+## Branches
+
+| Branch        | Purpose                                                                |
+| ------------- | ---------------------------------------------------------------------- |
+| `production`  | Live site. Only updated from `development` (or a `hotfix/*`).          |
+| `development` | Integration / staging. All feature work merges here.                   |
+| `feature/*`   | New work, branched from `development`. e.g. `feature/donor-signup`     |
+| `fix/*`       | Bug fixes, branched from `development`.                                |
+| `hotfix/*`    | Urgent production fixes, branched from `production`, merged into both. |
+
+Nobody pushes directly to `production` or `development`; every change goes through a pull request.
+
+### Branch roles
+
+| Branch        | Who can merge                    | What can be merged in                   |
+| ------------- | -------------------------------- | --------------------------------------- |
+| `production`  | @its-pranjal only                | `development` or `hotfix/*` PRs         |
+| `development` | Anyone with write access, via PR | Any `feature/*`, `fix/*`, `hotfix/*` PR |
+
+GitHub enforces these rules with branch protection on both branches:
+
+- **No direct pushes.** Every change goes through a pull request.
+- **1 approval** is required. A new push to the PR clears earlier approvals.
+- **CI must pass** (`Lint & format`, `Client build`, `Server start check`), and the PR must be up to date with its target branch.
+- **All review conversations** must be resolved before merging.
+- **No force-pushes and no deleting** either branch.
+- **`production` only:** only @its-pranjal can merge, and the `Source branch check` blocks PRs from any branch other than `development` or `hotfix/*`.
+
+Repo admins can bypass these rules in an emergency. Don't, unless it truly is one.
+
+## Daily workflow
+
+```powershell
+git checkout development
+git pull
+git checkout -b feature/donor-signup
+# ...work, commit in small steps...
+git pull origin development          # bring in the latest work before opening the PR
+git push -u origin feature/donor-signup
+```
+
+Open a PR into `development` and fill in the template. Keep PRs small and focused (aim for a few hundred lines). PRs are **squash merged**.
+
+## Commit messages
+
+Commits must follow [Conventional Commits](https://www.conventionalcommits.org/). A git hook rejects anything else.
+
+```
+feat(donor): add donor registration form
+fix(payout): round amounts to paise
+chore(server): bump prisma
+refactor(verification): extract Setu client
+docs: update setup steps
+```
+
+Types: `feat` `fix` `chore` `docs` `style` `refactor` `perf` `test` `build` `ci` `revert`.
+
+## Code style
+
+ESLint and Prettier run automatically on staged files before each commit. You can also run them yourself from the repo root:
+
+```powershell
+npm run lint        # report problems
+npm run lint:fix    # fix what can be fixed
+npm run format      # format every file
+```
+
+Install the ESLint and Prettier extensions in your editor and turn on format-on-save.
+
+### Adding shadcn components
+
+Use the wrapper script, not `npx shadcn add` directly (it fixes a broken import the CLI writes in JS projects):
+
+```powershell
+npm --prefix client run ui:add -- dialog
+```
+
+## Where code goes
+
+```
+client/src/
+├── App.jsx              providers: Clerk, Redux, router
+├── main.jsx             entry point
+├── routes/index.jsx     the router (paths only)
+├── pages/               pages that belong to no single feature (Home)
+├── features/<name>/     one folder per feature, created when you start it:
+│   ├── api.js           RTK Query endpoints (api.injectEndpoints)
+│   ├── slice.js         Redux state of its own, only if it needs any
+│   ├── pages/           its routed pages
+│   ├── components/
+│   └── hooks/
+├── store/
+│   ├── index.js         configureStore: add feature slices here
+│   └── api.js           the one RTK Query API (base URL + Clerk token)
+└── shared/              used by many features
+    ├── components/ui/   shadcn components (added with ui:add)
+    ├── hooks/
+    └── lib/
+
+server/src/
+├── server.js            starts the HTTP server
+├── app.js               middleware + mounts each module's router
+├── config/              env (validated with Zod) and constants
+├── middleware/          auth (requireAuth, requireRole), validate, error
+├── modules/<name>/
+│   ├── <name>.routes.js
+│   ├── <name>.controller.js   reads the request, sends the response
+│   ├── <name>.service.js      business logic and Prisma calls (add when needed)
+│   └── <name>.schema.js       Zod schemas for validate() (add when needed)
+├── integrations/        every third-party API call (Razorpay, Setu, R2, ...)
+└── prisma/              schema, migrations, client
+```
+
+- One feature = `client/src/features/<name>/` + `server/src/modules/<name>/`. Try to own a feature end to end; it keeps people out of each other's files. `features/donor/api.js` is the example to copy.
+- Data from the API goes through RTK Query (`api.js`); use a slice only for state the server doesn't own, such as a multi-step form.
+- Server routes: `requireAuth` makes the signed-in user available as `res.locals.user`; add `requireRole('ADMIN')` (or another role) after it to limit a route.
+- Don't create empty files or folders ahead of time; add them when the code needs them.
+- Shared files (`client/src/App.jsx`, `client/src/store/`, `client/src/routes/`, `server/src/app.js`, `server/src/prisma/schema.prisma`) need extra care in review.
+- Third-party API calls live only in `server/src/integrations/`.
+
+## Database changes (Prisma)
+
+1. Edit `server/src/prisma/schema.prisma`.
+2. Run `npm --prefix server run db:migrate` and give the migration a clear name.
+3. Commit the schema **and** the new migration folder in the same PR.
+4. Never edit or delete a migration that is already on `development`.
+5. If `development` gained a migration while your PR was open: pull `development`, delete **your** unmerged migration folder, and run `db:migrate` again so it is recreated on top.
+
+## Environment variables and secrets
+
+- Never commit `.env` files, keys, or real user documents (Aadhaar, PAN, certificates).
+- When you add a variable, add it to the matching `.env.example` in the same PR, with an empty or dummy value.
+- Use test modes everywhere in development: Razorpay test keys, Setu sandbox, Clerk development instance.
+
+## Dependencies
+
+- Always commit the updated `package-lock.json`.
+- After pulling, run `npm install` in any folder whose `package-lock.json` changed.
+- Discuss new dependencies in the PR description.
+
+## Pull request checks
+
+CI runs on every PR into `development` and `production`:
+
+- Lint and format check
+- Client production build
+- Server boot check (`/api/health`)
+- Docker image builds (client, server, migrate)
+
+All checks must pass and at least one reviewer must approve before merging. Reviewers are requested automatically from `.github/CODEOWNERS`.
+
+## Deployment
+
+The client and server deploy separately (Docker Compose runs them together locally). See [DEPLOYMENT.md](DEPLOYMENT.md). If you change a Dockerfile, `docker-compose.yml` or the nginx config, run `docker compose up -d --build` locally before opening the PR.

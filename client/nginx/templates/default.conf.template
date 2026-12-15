@@ -1,0 +1,30 @@
+# Rendered into /etc/nginx/conf.d at container start.
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    client_max_body_size 10m;
+
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    # Optional /api proxy: present only when API_UPSTREAM is set (see snippets/).
+    include /etc/nginx/conf.d/snippets/*.conf;
+
+    # Vite's hashed assets never change, so cache them for a year.
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # Single-page app: unknown paths load index.html, which is never cached.
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}

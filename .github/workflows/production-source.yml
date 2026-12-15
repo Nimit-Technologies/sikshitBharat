@@ -1,0 +1,29 @@
+name: Production source
+
+# Only `development` and `hotfix/*` may be merged into `production`.
+# Branch protection on `production` requires this check to pass.
+on:
+  pull_request:
+    branches: [production]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  source:
+    name: Source branch check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the PR's source branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          case "$HEAD_REF" in
+            development|hotfix/*)
+              echo "OK: '$HEAD_REF' may be merged into production."
+              ;;
+            *)
+              echo "::error::'$HEAD_REF' can't be merged into production. Only 'development' or 'hotfix/*' branches can. Open this PR against 'development' instead."
+              exit 1
+              ;;
+          esac

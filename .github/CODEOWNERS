@@ -1,0 +1,23 @@
+# Each line: path  owner(s). The last matching line wins.
+# Owners are requested as reviewers automatically on PRs that touch their paths.
+# When the team grows, add more GitHub usernames (or @org/team names) per path.
+
+*                                   @its-pranjal
+
+# Frontend
+/client/                            @its-pranjal
+
+# Backend
+/server/                            @its-pranjal
+
+# Database schema and migrations
+/server/src/prisma/                 @its-pranjal
+
+# Payments, payouts and document verification handle money and sensitive data
+/server/src/integrations/           @its-pranjal
+/server/src/modules/payout/         @its-pranjal
+/server/src/modules/verification/   @its-pranjal
+
+# Repo tooling and CI
+/.github/                           @its-pranjal
+/package.json                       @its-pranjal
