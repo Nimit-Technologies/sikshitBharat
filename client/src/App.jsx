@@ -1,4 +1,5 @@
-import { ClerkProvider } from '@clerk/clerk-react'
+import { ClerkProvider } from '@clerk/react'
+import { shadcn } from '@clerk/ui/themes'
 import { Provider as ReduxProvider } from 'react-redux'
 import { RouterProvider } from 'react-router-dom'
 import { store } from '@/store'
@@ -10,7 +11,7 @@ if (!clerkKey) throw new Error('Missing VITE_CLERK_PUBLISHABLE_KEY in client/.en
 
 export default function App() {
   return (
-    <ClerkProvider publishableKey={clerkKey}>
+    <ClerkProvider publishableKey={clerkKey} appearance={{ theme: shadcn }}>
       <AuthTokenBridge />
       <ReduxProvider store={store}>
         <RouterProvider router={router} />
