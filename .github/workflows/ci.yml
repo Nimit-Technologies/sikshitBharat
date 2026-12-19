@@ -61,14 +61,14 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - run: npm ci
       - run: npx prisma validate
-      - name: Boot server and hit /api/health
+      - name: Boot server and hit /api/v1/health
         run: |
           node src/server.js &
           for i in $(seq 1 20); do
-            curl -sf http://localhost:5000/api/health && exit 0
+            curl -sf http://localhost:5000/api/v1/health && exit 0
             sleep 1
           done
-          echo "Server did not respond on /api/health"
+          echo "Server did not respond on /api/v1/health"
           exit 1
 
   docker:
