@@ -1,0 +1,18 @@
+model ExamSwitchRequest {
+  id            String        @id @default(cuid())
+  applicationId String
+  toBatchId     String
+  decidedById   String?
+  fromExam      Exam
+  toExam        Exam
+  reason        String
+  status        RequestStatus @default(PENDING)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  toBatch     Batch       @relation(fields: [toBatchId], references: [id])
+  decidedBy   User?       @relation(fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([applicationId])
+}

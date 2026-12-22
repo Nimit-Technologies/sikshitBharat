@@ -9,6 +9,7 @@ import { errorHandler, notFound } from './middleware/error.js'
 import { authWebhookRouter } from './modules/auth/auth.routes.js'
 import { donorRouter } from './modules/donor/donor.routes.js'
 import { studentRouter } from './modules/student/student.routes.js'
+import { eligibilityRouter } from './modules/eligibility/eligibility.routes.js'
 import { donationRouter } from './modules/donation/donation.routes.js'
 import { verificationRouter } from './modules/verification/verification.routes.js'
 import { payoutRouter } from './modules/payout/payout.routes.js'
@@ -33,6 +34,7 @@ app.get(`${API_PREFIX}/health`, (_req, res) => {
   res.json({ ok: true })
 })
 
+app.use(`${API_PREFIX}/eligibility`, eligibilityRouter)
 app.use(`${API_PREFIX}/donors`, donorRouter)
 app.use(`${API_PREFIX}/students`, studentRouter)
 app.use(`${API_PREFIX}/donations`, donationRouter)

@@ -1,0 +1,69 @@
+enum DocumentType {
+  CLASS10_MARKSHEET
+  CLASS12_MARKSHEET
+  AADHAAR_MASKED
+  INCOME_PROOF
+  SCHOOL_ID
+  BONAFIDE
+  PHOTO
+  CASTE_CERTIFICATE
+  CONSENT_FORM
+  FEE_PROOF
+  INSTITUTE_FEE_RECEIPT
+  PROGRESS_REPORT
+  SCORECARD
+  CANCELLED_CHEQUE
+  INVOICE
+}
+
+enum DocumentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum DocumentSource {
+  UPLOAD
+  DIGILOCKER
+}
+
+enum IncomeProofType {
+  INCOME_CERTIFICATE
+  SALARY_SLIP
+  ITR
+}
+
+// Every uploaded or DigiLocker file. PDF, JPG or PNG, up to 5 MB.
+model Document {
+  id              String           @id @default(cuid())
+  applicationId   String?
+  instituteId     String?
+  uploadedById    String?
+  type            DocumentType
+  fileKey         String // R2 object key
+  sha256          String // catches duplicate files
+  certificateNo   String? // or ITR acknowledgement no / employer name
+  status          DocumentStatus   @default(PENDING)
+  source          DocumentSource   @default(UPLOAD)
+  incomeProofType IncomeProofType?
+  annualIncome    Int? // paise, income proof only
+  issueDate       DateTime?        @db.Date // after the admin cut-off
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  application Application? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  institute   Institute?   @relation(fields: [instituteId], references: [id], onDelete: SetNull)
+  uploadedBy  User?        @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  // Records that point at this document.
+  consent          Consent?
+  feeComponents    FeeComponent[]
+  instituteRequest InstituteRequest?
+  progressEntry    ProgressEntry?
+  finalOutcome     FinalOutcome?
+  bankAccount      InstituteBankAccount?
+  payout           Payout?
+
+  @@index([applicationId])
+  @@index([sha256])
+}

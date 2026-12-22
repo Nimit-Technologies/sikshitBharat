@@ -7,7 +7,7 @@ WORKDIR /app
 # ---- build: all deps + generated Prisma client ----
 FROM base AS build
 COPY package.json package-lock.json prisma.config.js ./
-COPY src/prisma/schema.prisma src/prisma/schema.prisma
+COPY src/prisma/schema src/prisma/schema
 # postinstall runs `prisma generate`; prisma.config.js needs a DATABASE_URL to load,
 # but generate never connects, so a placeholder is enough here.
 RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npm ci

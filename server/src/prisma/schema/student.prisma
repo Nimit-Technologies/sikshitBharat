@@ -1,0 +1,52 @@
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum CasteCategory {
+  GENERAL
+  OBC
+  SC
+  ST
+  EWS
+}
+
+enum StoryStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum GuardianRelationship {
+  MOTHER
+  FATHER
+  LEGAL_GUARDIAN
+  GRANDPARENT
+  SIBLING
+  OTHER
+}
+
+// Created at step 1 (date of birth); names and address are filled in step 2.
+model StudentProfile {
+  id              String         @id @default(cuid())
+  userId          String         @unique
+  addressId       String?        @unique
+  firstName       String? // as on the Class 10 certificate
+  middleName      String?
+  lastName        String?
+  dob             DateTime?      @db.Date // step 1; decides the consent type
+  gender          Gender?
+  casteCategory   CasteCategory?
+  alternateMobile String?
+  aadhaarLast4    String?        @db.Char(4)
+  story           String? // 100–500 characters
+  storyStatus     StoryStatus    @default(PENDING)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address      Address?      @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  guardian     Guardian?
+  applications Application[]
+}

@@ -1,0 +1,16 @@
+model FeeComponent {
+  id              String            @id @default(cuid())
+  applicationId   String
+  proofDocumentId String?
+  kind            FeeKind
+  component       FeeComponentType? // for costs
+  deductionType   DeductionType? // for deductions
+  amount          Int // paise; the course fee is copied from the batch and read-only
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  proofDocument Document?   @relation(fields: [proofDocumentId], references: [id], onDelete: SetNull)
+
+  @@index([applicationId])
+}

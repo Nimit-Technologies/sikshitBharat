@@ -1,0 +1,123 @@
+enum ApplicationStatus {
+  DRAFT
+  EXPIRED
+  SUBMITTED
+  INFO_REQUESTED
+  APPROVED
+  REJECTED
+  LISTED
+  FUNDED
+  ENROLLED
+  COMPLETED
+  DROPPED
+}
+
+enum ConsentType {
+  SELF // 18 or older
+  GUARDIAN
+  GUARDIAN_SHARED_PHONE
+}
+
+enum ConsentMethod {
+  OTP
+  SHARED_PHONE_DECLARATION
+  PAPER_FORM
+}
+
+enum SchoolBoard {
+  CBSE
+  ICSE
+  STATE_BOARD
+  OTHER
+}
+
+enum Medium {
+  HINDI
+  ENGLISH
+  OTHER
+}
+
+enum SchoolType {
+  GOVERNMENT
+  PRIVATE
+  AIDED
+}
+
+enum FeeKind {
+  COST
+  DEDUCTION
+}
+
+enum FeeComponentType {
+  COURSE_FEE
+  BOOKS
+  TEST_SERIES
+  OTHER
+}
+
+enum DeductionType {
+  DISCOUNT
+  OTHER_SCHOLARSHIP
+  FAMILY_CONTRIBUTION
+}
+
+// Used by institute requests and exam switch requests.
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// One per student per academic year. Money is in paise.
+// The database CHECKs fundedAmount <= verifiedNeed and the ranges of the
+// numeric fields (see the migration SQL). fundedAmount changes only by an
+// atomic increment ("fundedAmount" = "fundedAmount" + x), never read-then-write.
+model Application {
+  id                 String            @id @default(cuid())
+  applicationNo      String            @unique // e.g. SB-2026-00142, display only
+  studentId          String
+  eligibilityCheckId String
+  batchId            String? // chosen in step 4
+  academicYear       String // batch start year
+  targetExam         Exam
+  examYear           Int? // e.g. 2028
+  cuetSubjects       Json?
+  studentType        StudentType // per year
+  dropYears          Int               @default(0)
+  incomeBand         IncomeBand // per year
+  status             ApplicationStatus @default(DRAFT)
+  currentStep        Int               @default(1) // 1–7
+  draftExpiresAt     DateTime? // 30 days; then status EXPIRED
+  verifiedNeed       Int?
+  fundedAmount       Int               @default(0)
+  rejectionReason    String?
+  submittedAt        DateTime?
+  truthDeclaredAt    DateTime? // step 7 confirm checkbox
+  // Optimistic lock: every update sets version = version + 1 WHERE version = <read value>.
+  version            Int               @default(0)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  student          StudentProfile   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  eligibilityCheck EligibilityCheck @relation(fields: [eligibilityCheckId], references: [id])
+  batch            Batch?           @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  consent                 Consent?
+  education               Education?
+  feeComponents           FeeComponent[]
+  documents               Document[]
+  instituteRequests       InstituteRequest[]
+  examSwitchRequests      ExamSwitchRequest[]
+  verificationAssignments VerificationAssignment[]
+  infoRequests            InfoRequest[]
+  statusHistory           ApplicationStatusHistory[]
+  progressEntries         ProgressEntry[]
+  finalOutcome            FinalOutcome?
+  allocations             Allocation[]
+  payouts                 Payout[]
+
+  @@unique([studentId, academicYear])
+  @@index([status])
+  @@index([batchId])
+}
+
