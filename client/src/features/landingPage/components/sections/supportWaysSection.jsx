@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Heart, HandHeart, UsersRound, Wallet, Handshake, ArrowUpRight } from 'lucide-react'
 
@@ -11,35 +12,35 @@ const iconMap = {
 
 const SupportWaysSection = ({ data }) => {
   return (
-    <section id={data.id} className="w-full bg-[#f8f7f1] py-16 sm:py-20 lg:py-24 overflow-hidden">
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+    <section id={data.id} className="w-full overflow-hidden bg-[#f8f7f1] py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-[1500px] px-[18px] lg:px-0">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center max-w-4xl mx-auto"
+          className="mx-auto max-w-4xl text-center"
         >
-          <div className="flex items-center justify-center gap-3 mb-6">
-            <span className="w-7 h-px bg-gold" />
+          <div className="mb-6 flex items-center justify-center gap-3">
+            <span className="h-px w-7 bg-gold" />
 
-            <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-forest">
+            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-forest">
               {data.eyebrow}
             </span>
           </div>
 
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[48px] leading-tight text-forest">
+          <h2 className="font-display text-3xl leading-tight text-forest sm:text-4xl lg:text-[48px]">
             {data.title}
           </h2>
 
-          <p className="mt-5 text-sm sm:text-base lg:text-[17px] leading-7 text-muted-ink">
+          <p className="mt-5 text-sm leading-7 text-muted-ink sm:text-base lg:text-[17px]">
             {data.description}
           </p>
         </motion.div>
 
         {/* Support Cards */}
-        <div className="grid grid-cols-1 min-[540px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5 mt-12 lg:mt-14">
+        <div className="mt-12 grid grid-cols-1 gap-4 min-[540px]:grid-cols-2 sm:gap-5 lg:mt-14 lg:grid-cols-3 xl:grid-cols-5">
           {data.supportOptions.map((item, index) => {
             const Icon = iconMap[item.icon] || Heart
 
@@ -53,15 +54,15 @@ const SupportWaysSection = ({ data }) => {
                   duration: 0.5,
                   delay: index * 0.1,
                 }}
-                className="flex flex-col min-h-[220px] bg-white border border-line rounded-xl p-6 sm:p-6 hover:shadow-md hover:-translate-y-1 transition-all duration-300"
+                className="flex min-h-[220px] flex-col rounded-xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6"
               >
                 {/* Icon */}
-                <div className="text-forest mb-7">
+                <div className="mb-7 text-forest">
                   <Icon size={29} strokeWidth={1.6} />
                 </div>
 
                 {/* Title */}
-                <h3 className="font-display text-xl sm:text-[23px] leading-tight text-forest">
+                <h3 className="font-display text-xl leading-tight text-forest sm:text-[23px]">
                   {item.title}
                 </h3>
 
@@ -81,19 +82,20 @@ const SupportWaysSection = ({ data }) => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="flex flex-col items-center text-center mt-10"
+          className="mt-10 flex flex-col items-center text-center"
         >
           {data.button && (
-            <a
-              href={data.button.href}
-              className="inline-flex items-center justify-center gap-3 px-7 py-5 rounded-lg bg-forest text-white text-sm font-semibold shadow-sm hover:bg-forest-dark transition-all duration-300"
+            <Link
+              to={data.button.href}
+              className="inline-flex items-center justify-center gap-3 rounded-lg bg-forest px-7 py-5 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-forest-dark"
             >
               {data.button.label}
+
               <ArrowUpRight size={19} strokeWidth={2} />
-            </a>
+            </Link>
           )}
 
-          <p className="mt-5 text-xs sm:text-[13px] text-muted-ink leading-6">{data.paymentText}</p>
+          <p className="mt-5 text-xs leading-6 text-muted-ink sm:text-[13px]">{data.paymentText}</p>
         </motion.div>
       </div>
     </section>

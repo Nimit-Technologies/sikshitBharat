@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import { ArrowUpRight, Heart, ShieldCheck, GraduationCap } from 'lucide-react'
 
 const HeroSection = ({ data }) => {
@@ -61,21 +62,21 @@ const HeroSection = ({ data }) => {
             transition={{ duration: 0.7, delay: 0.3 }}
             className="flex items-center gap-3 mt-6 lg:mt-8"
           >
-            <a
-              href={data.primaryButton.href}
+            <Link
+              to={data.primaryButton.href}
               className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 sm:px-7 py-3.5 sm:py-4 rounded-lg bg-forest text-white text-[11px] sm:text-sm font-semibold shadow-sm hover:bg-forest-dark transition-all duration-300 whitespace-nowrap"
             >
               {data.primaryButton.label}
               <ArrowUpRight size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" />
-            </a>
+            </Link>
 
-            <a
-              href={data.secondaryButton.href}
+            <Link
+              to={data.secondaryButton.href}
               className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 sm:px-7 py-3.5 sm:py-4 rounded-lg bg-white/80 border border-line text-ink text-[11px] sm:text-sm font-semibold shadow-sm hover:bg-white transition-all duration-300 whitespace-nowrap"
             >
               {data.secondaryButton.label}
               <Heart size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" strokeWidth={1.8} />
-            </a>
+            </Link>
           </motion.div>
 
           {/* Desktop Trust Points */}
