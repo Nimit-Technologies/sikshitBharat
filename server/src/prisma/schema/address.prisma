@@ -1,0 +1,19 @@
+// Shared address: used by students, donors, institutes and schools.
+model Address {
+  id        String   @id @default(cuid())
+  line1     String
+  line2     String?
+  landmark  String?
+  city      String
+  district  String
+  state     String
+  pin       String // must match the district
+  country   String   @default("India")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  studentProfile StudentProfile?
+  donorProfile   DonorProfile?
+  institute      Institute?
+  school         Education?
+}

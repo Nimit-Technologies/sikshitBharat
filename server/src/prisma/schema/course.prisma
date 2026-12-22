@@ -1,0 +1,15 @@
+model Course {
+  id             String   @id @default(cuid())
+  instituteId    String
+  name           String
+  exam           Exam
+  durationMonths Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  institute Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  batches   Batch[]
+
+  @@index([instituteId])
+  @@index([exam])
+}

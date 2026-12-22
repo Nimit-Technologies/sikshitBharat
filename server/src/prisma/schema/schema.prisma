@@ -1,0 +1,25 @@
+// Prisma setup and enums shared across files. Each area has its own file in this folder.
+
+generator client {
+  provider = "prisma-client-js"
+  // Relative to this folder: the client lands in src/prisma/generated (see ../client.js).
+  output   = "../generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// No INSTITUTE role: institutes are managed by admin and have no login.
+enum Role {
+  DONOR
+  STUDENT
+  VERIFIER
+  ADMIN
+}
+
+enum Exam {
+  JEE
+  NEET
+  CUET
+}
