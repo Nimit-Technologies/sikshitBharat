@@ -10,19 +10,14 @@ const landingPageData = {
 
     navigation: [
       { label: 'Home', href: '#home' },
-      { label: 'About Us', href: '#about' },
+      { label: 'About Us', href: '#our-purpose' },
       { label: 'How It Works', href: '#how-it-works' },
-      { label: 'Students', href: '#students' },
-      { label: 'Donors', href: '#donors' },
+      { label: 'Students', href: '#student-stories' },
+      { label: 'Donors', href: '#support-ways' },
       { label: 'Impact', href: '#impact' },
       { label: 'Testimonials', href: '#testimonials' },
-      { label: 'FAQs', href: '#faqs' },
+      { label: 'FAQs', href: '#faq' },
     ],
-
-    login: {
-      label: 'Login',
-      href: '#login',
-    },
 
     cta: {
       label: 'Get Started',
@@ -32,6 +27,7 @@ const landingPageData = {
 
   // Hero Data
   hero: {
+    id: 'home',
     eyebrow: 'STUDENT SPONSORSHIP PLATFORM',
     title: 'Every Dream Deserves a Chance to',
     highlight: 'Shine.',

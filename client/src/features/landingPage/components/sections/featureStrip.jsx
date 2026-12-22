@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion'
 import { GraduationCap, HandHeart, ShieldCheck, Leaf } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import { reveal } from '@/shared/lib/motion'
 
 const iconMap = {
   education: GraduationCap,
@@ -11,7 +13,7 @@ const iconMap = {
 const FeatureStrip = ({ data }) => {
   return (
     <section id={data.id} className="w-full bg-white py-7 sm:py-8 border-y border-line overflow-hidden">
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+      <Container>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-7 md:gap-5 lg:gap-8">
           {data.features.map((item, index) => {
             const Icon = iconMap[item.icon] || GraduationCap
@@ -19,13 +21,7 @@ const FeatureStrip = ({ data }) => {
             return (
               <motion.div
                 key={item.title}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.5,
-                  delay: index * 0.1,
-                }}
+                {...reveal({ y: 15 }, { duration: 0.5, delay: index * 0.1 })}
                 className="flex items-center gap-2 sm:gap-3 lg:gap-4 min-w-0"
               >
                 {/* Icon */}
@@ -49,7 +45,7 @@ const FeatureStrip = ({ data }) => {
             )
           })}
         </div>
-      </div>
+      </Container>
     </section>
   )
 }

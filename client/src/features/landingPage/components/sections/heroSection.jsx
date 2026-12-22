@@ -1,9 +1,63 @@
+import { Fragment } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Heart, ShieldCheck, GraduationCap } from 'lucide-react'
 
+const TrustPoints = ({ points, className, iconSize, iconClassName }) => (
+  <motion.div
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    transition={{ duration: 0.7, delay: 0.5 }}
+    className={`flex items-center flex-wrap text-muted-ink ${className}`}
+  >
+    <span className={`flex items-center ${iconClassName}`}>
+      <ShieldCheck size={iconSize} className="text-forest shrink-0" />
+      {points[0]}
+    </span>
+
+    {points.slice(1).map((point) => (
+      <Fragment key={point}>
+        <span className="text-gold">•</span>
+        <span>{point}</span>
+      </Fragment>
+    ))}
+  </motion.div>
+)
+
+const FloatingCard = ({
+  card,
+  offsetY,
+  className,
+  iconBox,
+  iconSize,
+  textClassName,
+  subtitleClassName,
+  titleClassName,
+  examsClassName,
+}) => (
+  <motion.div
+    initial={{ opacity: 0, y: offsetY }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.7, delay: 0.5 }}
+    className={`flex items-center rounded-xl bg-white shadow-lg ${className}`}
+  >
+    <div className={`rounded-lg bg-sage flex items-center justify-center ${iconBox}`}>
+      <GraduationCap size={iconSize} className="text-forest" />
+    </div>
+
+    <div className={textClassName}>
+      <p className={`text-muted-ink ${subtitleClassName}`}>{card.subtitle}</p>
+      <p className={`font-display text-forest ${titleClassName}`}>{card.title}</p>
+      <p className={`font-semibold text-forest ${examsClassName}`}>{card.exams}</p>
+    </div>
+  </motion.div>
+)
+
 const HeroSection = ({ data }) => {
   return (
-    <section className="relative w-full overflow-hidden bg-ivory lg:min-h-[760px] lg:flex lg:items-center">
+    <section
+      id={data.id}
+      className="relative w-full overflow-hidden bg-ivory lg:min-h-[760px] lg:flex lg:items-center"
+    >
       {/* Desktop Background Image */}
       <div className="absolute inset-0 hidden lg:block">
         <img
@@ -79,44 +133,22 @@ const HeroSection = ({ data }) => {
           </motion.div>
 
           {/* Desktop Trust Points */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.7, delay: 0.5 }}
-            className="hidden lg:flex flex-wrap items-center gap-x-4 gap-y-3 mt-8 text-xs text-muted-ink"
-          >
-            <span className="flex items-center gap-2">
-              <ShieldCheck size={16} className="text-forest" />
-              {data.trustPoints[0]}
-            </span>
-
-            <span className="text-gold">•</span>
-            <span>{data.trustPoints[1]}</span>
-
-            <span className="text-gold">•</span>
-            <span>{data.trustPoints[2]}</span>
-          </motion.div>
+          <TrustPoints
+            points={data.trustPoints}
+            className="hidden lg:flex gap-x-4 gap-y-3 mt-8 text-xs"
+            iconSize={16}
+            iconClassName="gap-2"
+          />
         </div>
       </div>
 
       {/* Mobile Trust Points */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.7, delay: 0.5 }}
-        className="relative z-10 flex items-center flex-wrap gap-x-2 gap-y-2 px-5 pb-4 text-[10px] sm:text-xs text-muted-ink lg:hidden"
-      >
-        <span className="flex items-center gap-1.5">
-          <ShieldCheck size={15} className="text-forest shrink-0" />
-          {data.trustPoints[0]}
-        </span>
-
-        <span className="text-gold">•</span>
-        <span>{data.trustPoints[1]}</span>
-
-        <span className="text-gold">•</span>
-        <span>{data.trustPoints[2]}</span>
-      </motion.div>
+      <TrustPoints
+        points={data.trustPoints}
+        className="relative z-10 gap-x-2 gap-y-2 px-5 pb-4 text-[10px] sm:text-xs lg:hidden"
+        iconSize={15}
+        iconClassName="gap-1.5"
+      />
 
       {/* Mobile Image */}
       <div className="relative w-full h-[320px] sm:h-[400px] lg:hidden">
@@ -127,45 +159,30 @@ const HeroSection = ({ data }) => {
         />
 
         {/* Mobile Floating Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.5 }}
-          className="absolute bottom-3 right-3 z-20 flex items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 shadow-lg w-[235px] max-w-[calc(100%-24px)]"
-        >
-          <div className="w-10 h-10 rounded-lg bg-sage flex items-center justify-center shrink-0">
-            <GraduationCap size={22} className="text-forest" />
-          </div>
-
-          <div className="min-w-0">
-            <p className="text-[10px] text-muted-ink leading-4">{data.floatingCard.subtitle}</p>
-
-            <p className="font-display text-sm text-forest mt-0.5 leading-5">{data.floatingCard.title}</p>
-
-            <p className="text-[9px] font-semibold text-forest mt-0.5">{data.floatingCard.exams}</p>
-          </div>
-        </motion.div>
+        <FloatingCard
+          card={data.floatingCard}
+          offsetY={15}
+          className="absolute bottom-3 right-3 z-20 gap-2.5 px-3 py-2.5 w-[235px] max-w-[calc(100%-24px)]"
+          iconBox="w-10 h-10 shrink-0"
+          iconSize={22}
+          textClassName="min-w-0"
+          subtitleClassName="text-[10px] leading-4"
+          titleClassName="text-sm mt-0.5 leading-5"
+          examsClassName="text-[9px] mt-0.5"
+        />
       </div>
 
       {/* Desktop Floating Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 25 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.5 }}
-        className="absolute bottom-8 right-[7%] z-10 hidden lg:flex items-center gap-4 rounded-xl bg-white px-6 py-5 shadow-lg"
-      >
-        <div className="w-14 h-14 rounded-lg bg-sage flex items-center justify-center">
-          <GraduationCap size={30} className="text-forest" />
-        </div>
-
-        <div>
-          <p className="text-xs text-muted-ink">{data.floatingCard.subtitle}</p>
-
-          <p className="font-display text-lg text-forest mt-1">{data.floatingCard.title}</p>
-
-          <p className="text-xs font-semibold text-forest mt-1">{data.floatingCard.exams}</p>
-        </div>
-      </motion.div>
+      <FloatingCard
+        card={data.floatingCard}
+        offsetY={25}
+        className="absolute bottom-8 right-[7%] z-10 hidden lg:flex gap-4 px-6 py-5"
+        iconBox="w-14 h-14"
+        iconSize={30}
+        subtitleClassName="text-xs"
+        titleClassName="text-lg mt-1"
+        examsClassName="text-xs mt-1"
+      />
     </section>
   )
 }

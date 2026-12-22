@@ -1,25 +1,18 @@
 import { motion } from 'framer-motion'
+import Container from '@/shared/components/common/container'
+import Eyebrow from '@/shared/components/common/eyebrow'
+import { reveal } from '@/shared/lib/motion'
 
 const JourneySection = ({ data }) => {
   return (
-    <section id={data.id} className="w-full bg-[#f8f7f1] py-16 sm:py-20 lg:py-24 overflow-hidden">
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+    <section id={data.id} className="w-full bg-ivory py-16 sm:py-20 lg:py-24 overflow-hidden">
+      <Container>
         {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center max-w-3xl mx-auto"
-        >
+        <motion.div {...reveal({ y: 25 })} className="text-center max-w-3xl mx-auto">
           {/* Eyebrow */}
-          <div className="flex items-center justify-center gap-3 mb-6">
-            <span className="w-7 h-px bg-gold" />
-
-            <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-forest">
-              {data.eyebrow}
-            </span>
-          </div>
+          <Eyebrow className="justify-center mb-6" textClassName="text-[11px]">
+            {data.eyebrow}
+          </Eyebrow>
 
           {/* Heading */}
           <h2 className="font-display text-3xl sm:text-4xl lg:text-[48px] leading-tight text-forest">
@@ -42,17 +35,11 @@ const JourneySection = ({ data }) => {
             {data.steps.map((step, index) => (
               <motion.div
                 key={step.number}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.5,
-                  delay: index * 0.1,
-                }}
+                {...reveal({ y: 25 }, { duration: 0.5, delay: index * 0.1 })}
                 className="relative flex flex-col items-start"
               >
                 {/* Number Circle */}
-                <div className="relative z-10 w-[60px] h-[60px] rounded-full border border-line bg-[#f8f7f1] flex items-center justify-center">
+                <div className="relative z-10 w-[60px] h-[60px] rounded-full border border-line bg-ivory flex items-center justify-center">
                   <span className="font-display text-[25px] leading-none text-forest">{step.number}</span>
                 </div>
 
@@ -68,7 +55,7 @@ const JourneySection = ({ data }) => {
             ))}
           </div>
         </div>
-      </div>
+      </Container>
     </section>
   )
 }

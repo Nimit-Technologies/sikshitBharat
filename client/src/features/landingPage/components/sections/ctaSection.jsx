@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion'
 import { Sparkles, ArrowUpRight, Heart } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import { reveal } from '@/shared/lib/motion'
 
 const iconMap = {
   sparkles: Sparkles,
@@ -12,25 +14,16 @@ const CtaSection = ({ data }) => {
 
   return (
     <section id={data.id} className="w-full bg-forest overflow-hidden">
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+      <Container>
         <div className="min-h-[390px] lg:min-h-[494px] flex flex-col items-center justify-center text-center py-16 sm:py-20 lg:py-24">
           {/* Decorative Icon */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.5, y: -10 }}
-            whileInView={{ opacity: 1, scale: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="mb-7 text-gold"
-          >
+          <motion.div {...reveal({ scale: 0.5, y: -10 })} className="mb-7 text-gold">
             <EyebrowIcon size={34} strokeWidth={1.3} />
           </motion.div>
 
           {/* Heading */}
           <motion.h2
-            initial={{ opacity: 0, y: 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            {...reveal({ y: 25 })}
             className="max-w-[680px] font-display text-white text-[32px] sm:text-[40px] lg:text-[52px] leading-[1.16] font-normal tracking-tight"
           >
             {data.title}
@@ -38,10 +31,7 @@ const CtaSection = ({ data }) => {
 
           {/* Description */}
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.15 }}
+            {...reveal({ y: 20 }, { delay: 0.15 })}
             className="max-w-[720px] font-sans text-[13px] sm:text-[14px] text-white/75 leading-[1.8] mt-6"
           >
             {data.description}
@@ -49,10 +39,7 @@ const CtaSection = ({ data }) => {
 
           {/* CTA Buttons */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.25 }}
+            {...reveal({ y: 20 }, { delay: 0.25 })}
             className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mt-9 w-full sm:w-auto"
           >
             {data.buttons.map((button) => {
@@ -80,7 +67,7 @@ const CtaSection = ({ data }) => {
                     transition-all duration-300
                     ${
                       isPrimary
-                        ? 'bg-gold text-forest-dark hover:bg-[#e0b969]'
+                        ? 'bg-gold text-forest-dark hover:bg-gold-dark'
                         : 'border border-white/40 text-white hover:bg-white/10'
                     }
                   `}
@@ -93,7 +80,7 @@ const CtaSection = ({ data }) => {
             })}
           </motion.div>
         </div>
-      </div>
+      </Container>
     </section>
   )
 }

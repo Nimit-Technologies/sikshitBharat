@@ -1,27 +1,23 @@
 import { motion } from 'framer-motion'
 import { GraduationCap, ShieldCheck, ArrowUpRight } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import Eyebrow from '@/shared/components/common/eyebrow'
+import { reveal } from '@/shared/lib/motion'
 
 const StudentStoriesSection = ({ data }) => {
   return (
     <section id={data.id} className="w-full bg-white py-16 sm:py-20 lg:py-24 overflow-hidden">
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+      <Container>
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          {...reveal({ y: 25 })}
           className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-7"
         >
           {/* Heading Content */}
           <div className="flex-1">
-            <div className="flex items-center gap-3 mb-6">
-              <span className="w-7 h-px bg-gold" />
-
-              <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-forest">
-                {data.eyebrow}
-              </span>
-            </div>
+            <Eyebrow className="mb-6" textClassName="text-[11px]">
+              {data.eyebrow}
+            </Eyebrow>
 
             {/* Heading */}
             <h2 className="font-display text-3xl sm:text-4xl lg:text-[48px] leading-tight text-forest">
@@ -51,10 +47,7 @@ const StudentStoriesSection = ({ data }) => {
 
         {/* Empty State */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
+          {...reveal({ y: 25 }, { duration: 0.7 })}
           className="min-h-[310px] sm:min-h-[330px] flex flex-col items-center justify-center text-center px-4 py-12"
         >
           {/* Graduation Icon */}
@@ -82,7 +75,7 @@ const StudentStoriesSection = ({ data }) => {
 
         {/* Bottom Divider */}
         <div className="w-full h-px bg-line" />
-      </div>
+      </Container>
     </section>
   )
 }
