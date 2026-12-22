@@ -1,0 +1,20 @@
+model InstituteBankAccount {
+  id                String   @id @default(cuid())
+  instituteId       String
+  chequeDocumentId  String?  @unique // cancelled cheque
+  accountHolderName String
+  accountNumber     String
+  ifsc              String
+  verified          Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  institute      Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  chequeDocument Document? @relation(fields: [chequeDocumentId], references: [id], onDelete: SetNull)
+  payouts        Payout[]
+
+  // Lets Payout use a compound key (bankAccountId, instituteId), so a payout
+  // can only use a bank account of the institute it pays.
+  @@unique([id, instituteId])
+  @@index([instituteId])
+}

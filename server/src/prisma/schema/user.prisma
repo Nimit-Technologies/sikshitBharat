@@ -1,0 +1,36 @@
+// Mirrors a Clerk user; kept in sync by the Clerk webhook (modules/auth).
+// The phone is verified by our own OTP (MSG91), not by Clerk.
+model User {
+  id              String    @id @default(cuid())
+  clerkId         String    @unique
+  email           String?   @unique
+  phone           String?   @unique
+  phoneVerifiedAt DateTime?
+  name            String?
+  role            Role?
+  termsAcceptedAt DateTime?
+  termsVersion    String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  studentProfile StudentProfile?
+  donorProfile   DonorProfile?
+
+  eligibilityChecks       EligibilityCheck[]
+  waitlistEntries         InstituteWaitlist[]
+  updatedEligibilityRules EligibilitySetting[]
+
+  uploadedDocuments       Document[]
+  verificationAssignments VerificationAssignment[]
+  infoRequests            InfoRequest[]
+  statusChanges           ApplicationStatusHistory[]
+  examSwitchDecisions     ExamSwitchRequest[]
+
+  packagesCreated   Package[]
+  thankYouNotesSet  ThankYouNote[] @relation("ThankYouSetBy")
+  thankYouNotesSent ThankYouNote[] @relation("ThankYouSentBy")
+
+  roleChanges     RoleChange[] @relation("RoleChangeUser")
+  roleChangesMade RoleChange[] @relation("RoleChangeBy")
+  auditLogs       AuditLog[]
+}

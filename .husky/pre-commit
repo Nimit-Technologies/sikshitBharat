@@ -1,1 +1,21 @@
+# 1. No commits directly on protected branches
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" = "development" ] || [ "$branch" = "production" ]; then
+  echo "You are committing on '$branch'. Work on a task branch instead:"
+  echo "  npm run task:start -- feature/<name>"
+  echo "Already made changes here? 'npm run task:start' needs a clean tree, so run:"
+  echo "  git switch -c feature/<name>    (your changes come with you)"
+  exit 1
+fi
+
+# 2. No env files or keys
+secrets=$(git diff --cached --name-only --diff-filter=ACM | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.env\.example$' || true)
+if [ -n "$secrets" ]; then
+  echo "These env files are staged and must not be committed:"
+  echo "$secrets"
+  echo "Unstage them with: git restore --staged <file>"
+  exit 1
+fi
+
+# 3. Lint and format the staged files
 npx lint-staged
