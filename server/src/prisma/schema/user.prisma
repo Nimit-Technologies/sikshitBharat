@@ -1,5 +1,7 @@
 // Mirrors a Clerk user; kept in sync by the Clerk webhook (modules/auth).
 // The phone is verified by our own OTP (MSG91), not by Clerk.
+// One account = one email + one phone + one role: email and phone are unique
+// (email stored lowercased), and the role is set once via authService.assignRole().
 model User {
   id              String    @id @default(cuid())
   clerkId         String    @unique

@@ -3,6 +3,7 @@ import { TERMS_VERSION } from '../../config/constants.js'
 import { HttpError } from '../../middleware/error.js'
 import { sendOtp, verifyOtp } from '../../integrations/msg91/index.js'
 import { eligibilityService } from '../eligibility/eligibility.service.js'
+import { authService } from '../auth/auth.service.js'
 
 // Stored as +91XXXXXXXXXX; MSG91 wants 91XXXXXXXXXX.
 const toStoredPhone = (mobile) => `+91${mobile}`
@@ -36,8 +37,9 @@ export const studentService = {
   // Saves the eligibility answers after sign-up and makes the user a student.
   // The check is re-run on the server; ineligible answers are not saved.
   async saveEligibility(user, { termsAccepted: _terms, ...answers }) {
+    // Fail fast on the role before running the check; assignRole below is the real guard.
     if (user.role && user.role !== 'STUDENT') {
-      throw new HttpError(409, 'This account is already registered as a sponsor or staff')
+      await authService.assignRole(user.id, 'STUDENT')
     }
 
     const result = await eligibilityService.check(answers)
@@ -45,33 +47,34 @@ export const studentService = {
       throw new HttpError(422, 'Not eligible', { failedRules: result.failedRules })
     }
 
-    const now = new Date()
-    const [check] = await prisma.$transaction([
-      prisma.eligibilityCheck.create({
-        data: {
-          userId: user.id,
-          studentType: answers.studentType,
-          class12PassingYear: answers.class12PassingYear ?? null,
-          targetExam: answers.targetExam,
-          class10Pct: answers.class10Pct,
-          // DigiLocker is not wired up yet, so every value is typed by the student.
-          class10Source: 'TYPED',
-          incomeBand: answers.incomeBand,
-          state: answers.state,
-          institutesAvailable: result.institutesAvailable,
-          eligible: true,
-          failedRules: [],
-        },
-      }),
-      prisma.user.update({
-        where: { id: user.id },
-        data: {
-          role: 'STUDENT',
-          // Keep the first acceptance time and version.
-          ...(!user.termsAcceptedAt && { termsAcceptedAt: now, termsVersion: TERMS_VERSION }),
-        },
-      }),
-    ])
+    const check = await prisma.$transaction(
+      async (tx) => {
+        await authService.assignRole(user.id, 'STUDENT', tx)
+        // Keep the first acceptance time and version.
+        await tx.user.updateMany({
+          where: { id: user.id, termsAcceptedAt: null },
+          data: { termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION },
+        })
+        return tx.eligibilityCheck.create({
+          data: {
+            userId: user.id,
+            studentType: answers.studentType,
+            class12PassingYear: answers.class12PassingYear ?? null,
+            targetExam: answers.targetExam,
+            class10Pct: answers.class10Pct,
+            // DigiLocker is not wired up yet, so every value is typed by the student.
+            class10Source: 'TYPED',
+            incomeBand: answers.incomeBand,
+            state: answers.state,
+            institutesAvailable: result.institutesAvailable,
+            eligible: true,
+            failedRules: [],
+          },
+        })
+      },
+      // Prisma's defaults (2 s to get a connection, 5 s to finish) are tight for a remote database.
+      { maxWait: 10_000, timeout: 15_000 },
+    )
 
     return { eligibility: check, institutesAvailable: result.institutesAvailable }
   },
