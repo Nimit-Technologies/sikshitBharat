@@ -1,27 +1,20 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Leaf } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import Eyebrow from '@/shared/components/common/eyebrow'
+import { reveal } from '@/shared/lib/motion'
 
 const ImpactSection = ({ data }) => {
   return (
     <section id={data.id} className="w-full bg-white py-12 sm:py-16 md:py-16 lg:py-[100px] overflow-hidden">
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+      <Container>
         <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-9 md:gap-7 lg:gap-16 xl:gap-20">
           {/* Left Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="w-full order-1 md:order-1"
-          >
+          <motion.div {...reveal({ y: 25 }, { duration: 0.7 })} className="w-full order-1 md:order-1">
             {/* Eyebrow */}
-            <div className="flex items-center gap-3 mb-4 md:mb-4 lg:mb-6">
-              <span className="w-7 h-px bg-gold shrink-0" />
-
-              <span className="text-[10px] md:text-[9px] lg:text-[11px] font-bold tracking-[0.22em] uppercase text-forest">
-                {data.eyebrow}
-              </span>
-            </div>
+            <Eyebrow className="mb-4 md:mb-4 lg:mb-6" textClassName="md:text-[9px] lg:text-[11px]">
+              {data.eyebrow}
+            </Eyebrow>
 
             {/* Heading */}
             <h2 className="font-display text-3xl sm:text-4xl md:text-[34px] lg:text-[48px] xl:text-[52px] leading-[1.12] text-forest">
@@ -60,10 +53,7 @@ const ImpactSection = ({ data }) => {
 
           {/* Right Image */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
+            {...reveal({ x: 30 }, { duration: 0.8 })}
             className="relative w-full order-2 md:order-2"
           >
             {/* Main Image */}
@@ -103,7 +93,7 @@ const ImpactSection = ({ data }) => {
             )}
           </motion.div>
         </div>
-      </div>
+      </Container>
     </section>
   )
 }

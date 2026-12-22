@@ -1,5 +1,8 @@
 import { motion } from 'framer-motion'
 import { GraduationCap, HandHeart, Building2, Landmark, ArrowUpRight } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import Eyebrow from '@/shared/components/common/eyebrow'
+import { reveal } from '@/shared/lib/motion'
 
 const iconMap = {
   students: GraduationCap,
@@ -11,22 +14,12 @@ const iconMap = {
 const ParticipationSection = ({ data }) => {
   return (
     <section id={data.id} className="w-full bg-white py-16 sm:py-20 lg:py-24 overflow-hidden">
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+      <Container>
         {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="max-w-4xl mx-auto text-center"
-        >
-          <div className="flex items-center justify-center gap-3 mb-6">
-            <span className="w-7 h-px bg-gold" />
-
-            <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-forest">
-              {data.eyebrow}
-            </span>
-          </div>
+        <motion.div {...reveal({ y: 25 })} className="max-w-4xl mx-auto text-center">
+          <Eyebrow className="justify-center mb-6" textClassName="text-[11px]">
+            {data.eyebrow}
+          </Eyebrow>
 
           <h2 className="font-display text-3xl sm:text-4xl lg:text-[48px] leading-tight text-forest">
             {data.title}
@@ -45,13 +38,7 @@ const ParticipationSection = ({ data }) => {
             return (
               <motion.div
                 key={item.title}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.5,
-                  delay: index * 0.1,
-                }}
+                {...reveal({ y: 25 }, { duration: 0.5, delay: index * 0.1 })}
                 whileHover={{
                   y: -5,
                   transition: {
@@ -62,14 +49,14 @@ const ParticipationSection = ({ data }) => {
                 }}
                 className={`flex flex-col min-h-[316px] rounded-xl border border-line p-7 sm:p-8 transition-shadow duration-300 hover:shadow-md ${
                   item.background === 'sage'
-                    ? 'bg-[#e8eee7]'
+                    ? 'bg-sage'
                     : item.background === 'ivory'
-                      ? 'bg-[#f8f7f1]'
+                      ? 'bg-ivory'
                       : 'bg-white'
                 }`}
               >
                 {/* Icon */}
-                <div className="w-14 h-14 rounded-lg bg-[#e8eee7] flex items-center justify-center text-forest">
+                <div className="w-14 h-14 rounded-lg bg-sage flex items-center justify-center text-forest">
                   <Icon size={29} strokeWidth={1.6} />
                 </div>
 
@@ -97,7 +84,7 @@ const ParticipationSection = ({ data }) => {
 
         {/* Bottom Note */}
         <p className="mt-6 text-center text-xs sm:text-[13px] leading-6 text-muted-ink">{data.note}</p>
-      </div>
+      </Container>
     </section>
   )
 }

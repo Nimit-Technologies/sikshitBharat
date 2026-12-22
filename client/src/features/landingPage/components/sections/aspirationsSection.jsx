@@ -1,5 +1,8 @@
 import { motion } from 'framer-motion'
 import { Building2, Stethoscope, BookOpen, ArrowUpRight } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import Eyebrow from '@/shared/components/common/eyebrow'
+import { reveal } from '@/shared/lib/motion'
 
 const iconMap = {
   jee: Building2,
@@ -9,25 +12,16 @@ const iconMap = {
 
 const AspirationsSection = ({ data }) => {
   return (
-    <section id={data.id} className="w-full bg-[#eef2eb] py-12 sm:py-16 lg:py-24 overflow-hidden">
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+    <section id={data.id} className="w-full bg-mist py-12 sm:py-16 lg:py-24 overflow-hidden">
+      <Container>
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          {...reveal({ y: 25 })}
           className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5"
         >
           <div className="max-w-[850px]">
             {/* Eyebrow */}
-            <div className="flex items-center gap-3 mb-5 lg:mb-6">
-              <span className="w-7 h-px bg-gold" />
-
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-forest">
-                {data.eyebrow}
-              </span>
-            </div>
+            <Eyebrow className="mb-5 lg:mb-6">{data.eyebrow}</Eyebrow>
 
             {/* Heading */}
             <h2 className="font-display text-3xl sm:text-4xl lg:text-[48px] leading-tight text-forest">
@@ -48,13 +42,7 @@ const AspirationsSection = ({ data }) => {
               <motion.a
                 key={item.title}
                 href={item.href || '#'}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.5,
-                  delay: index * 0.12,
-                }}
+                {...reveal({ y: 25 }, { duration: 0.5, delay: index * 0.12 })}
                 whileHover={{
                   y: -6,
                   transition: {
@@ -66,9 +54,9 @@ const AspirationsSection = ({ data }) => {
                 className="block bg-white border border-line rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 min-w-0"
               >
                 {/* Icon Area */}
-                <div className="relative h-[130px] sm:h-[145px] md:h-[125px] lg:h-[164px] bg-[#e8eee7] flex items-center justify-center overflow-hidden">
+                <div className="relative h-[130px] sm:h-[145px] md:h-[125px] lg:h-[164px] bg-sage flex items-center justify-center overflow-hidden">
                   {/* Decorative Arch */}
-                  <div className="absolute inset-x-4 sm:inset-x-5 top-4 sm:top-5 bottom-4 sm:bottom-5 border border-[#d8e0d7] rounded-t-[120px]" />
+                  <div className="absolute inset-x-4 sm:inset-x-5 top-4 sm:top-5 bottom-4 sm:bottom-5 border border-line-strong rounded-t-[120px]" />
 
                   {/* Icon */}
                   <Icon
@@ -106,7 +94,7 @@ const AspirationsSection = ({ data }) => {
                     {item.classes.map((className) => (
                       <span
                         key={className}
-                        className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md bg-[#f1f2ed] text-[9px] sm:text-[11px] text-muted-ink"
+                        className="px-2 sm:px-3 py-1 sm:py-1.5 rounded-md bg-paper text-[9px] sm:text-[11px] text-muted-ink"
                       >
                         {className}
                       </span>
@@ -117,7 +105,7 @@ const AspirationsSection = ({ data }) => {
             )
           })}
         </div>
-      </div>
+      </Container>
     </section>
   )
 }

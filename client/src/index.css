@@ -23,6 +23,10 @@
   --color-gold: #d6aa58;
   --color-terracotta: #c77f68;
   --color-line: #e4e8e0;
+  --color-line-strong: #dcded6;
+  --color-mist: #eef2eb;
+  --color-paper: #f1f2ed;
+  --color-gold-dark: #e0b969;
 
   /* Shadcn Colors */
   --color-sidebar-ring: var(--sidebar-ring);
@@ -199,5 +203,16 @@
 @layer components {
   .body-copy {
     @apply font-sans text-[14px] sm:text-[15px] leading-[1.8] text-muted-ink;
+  }
+}
+
+/* Keep anchored sections clear of the sticky header */
+section[id] {
+  scroll-margin-top: 68px;
+}
+
+@media (min-width: 1024px) {
+  section[id] {
+    scroll-margin-top: 108px;
   }
 }

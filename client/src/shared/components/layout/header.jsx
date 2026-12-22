@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { GraduationCap, ArrowUpRight, Menu, X } from 'lucide-react'
+import Container from '@/shared/components/common/container'
 
 const Header = ({ data }) => {
   const [activeLink, setActiveLink] = useState(data.navigation?.[0]?.label || 'Home')
@@ -18,7 +19,7 @@ const Header = ({ data }) => {
       transition={{ duration: 0.5 }}
       className="w-full bg-ivory border-b border-line sticky top-0 z-50"
     >
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+      <Container>
         {/* Header Main */}
         <div
           className={`flex items-center justify-between transition-all duration-300 ${
@@ -65,10 +66,6 @@ const Header = ({ data }) => {
 
           {/* Desktop Actions */}
           <div className="hidden lg:flex items-center gap-[34px] shrink-0">
-            <a href={data.login.href} className="font-sans text-[14px] text-ink hover:text-forest">
-              {data.login.label}
-            </a>
-
             <motion.a
               href={data.cta.href}
               whileHover={{ y: -2 }}
@@ -83,13 +80,6 @@ const Header = ({ data }) => {
           {/* Medium Screen Actions */}
           {!isMenuOpen && (
             <div className="hidden min-[540px]:flex lg:hidden items-center gap-3 ml-auto mr-3">
-              <a
-                href={data.login.href}
-                className="font-sans text-[12px] sm:text-[13px] text-ink whitespace-nowrap"
-              >
-                {data.login.label}
-              </a>
-
               <a
                 href={data.cta.href}
                 className="h-[42px] px-3 sm:px-4 flex items-center justify-center gap-2 bg-forest text-white rounded-[7px] font-sans text-[12px] sm:text-[13px] whitespace-nowrap"
@@ -142,14 +132,6 @@ const Header = ({ data }) => {
                 {/* Bottom Actions */}
                 <div className="grid grid-cols-2 gap-2 mt-3">
                   <a
-                    href={data.login.href}
-                    onClick={() => setIsMenuOpen(false)}
-                    className="h-[45px] flex items-center justify-center bg-white border border-line rounded-[8px] font-sans text-[14px] text-ink shadow-sm hover:border-forest transition-colors"
-                  >
-                    {data.login.label}
-                  </a>
-
-                  <a
                     href={data.cta.href}
                     onClick={() => setIsMenuOpen(false)}
                     className="h-[45px] flex items-center justify-center gap-2 bg-forest hover:bg-forest-dark text-white rounded-[8px] font-sans text-[14px] transition-colors"
@@ -162,7 +144,7 @@ const Header = ({ data }) => {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </Container>
     </motion.header>
   )
 }

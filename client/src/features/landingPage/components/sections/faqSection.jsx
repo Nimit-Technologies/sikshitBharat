@@ -1,30 +1,21 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { HandHeart, ChevronDown } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import Eyebrow from '@/shared/components/common/eyebrow'
+import { reveal } from '@/shared/lib/motion'
 
 const FaqSection = ({ data }) => {
   const [activeIndex, setActiveIndex] = useState(0)
 
   return (
     <section id={data.id} className="w-full bg-white py-12 sm:py-16 lg:py-20 overflow-hidden">
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+      <Container>
         <div className="grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-10 md:gap-10 lg:gap-16">
           {/* Left Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="flex flex-col"
-          >
+          <motion.div {...reveal({ y: 25 })} className="flex flex-col">
             {/* Eyebrow */}
-            <div className="flex items-center gap-3 mb-5 lg:mb-6">
-              <span className="w-7 h-px bg-gold shrink-0" />
-
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-forest">
-                {data.eyebrow}
-              </span>
-            </div>
+            <Eyebrow className="mb-5 lg:mb-6">{data.eyebrow}</Eyebrow>
 
             {/* Heading */}
             <h2 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[52px] leading-[1.15] text-forest max-w-[600px]">
@@ -45,18 +36,12 @@ const FaqSection = ({ data }) => {
           </motion.div>
 
           {/* Right FAQ Accordion */}
-          <motion.div
-            initial={{ opacity: 0, x: 25 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="w-full"
-          >
+          <motion.div {...reveal({ x: 25 }, { duration: 0.7 })} className="w-full">
             {data.questions.map((item, index) => {
               const isOpen = activeIndex === index
 
               return (
-                <div key={item.question} className="border-b border-[#dedede]">
+                <div key={item.question} className="border-b border-line-strong">
                   {/* Question Button */}
                   <button
                     type="button"
@@ -101,7 +86,7 @@ const FaqSection = ({ data }) => {
             })}
           </motion.div>
         </div>
-      </div>
+      </Container>
     </section>
   )
 }
