@@ -1,0 +1,28 @@
+# 1. No direct pushes to protected branches (GitHub blocks them too; this fails faster)
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/development | refs/heads/production)
+      echo "Direct pushes to ${remote_ref#refs/heads/} are not allowed. Open a PR from a task branch."
+      exit 1
+      ;;
+  esac
+done
+
+# 2. The branch must contain the latest base branch, so conflicts are fixed before the PR
+branch=$(git rev-parse --abbrev-ref HEAD)
+case "$branch" in
+  hotfix/*) base=production ;;
+  *) base=development ;;
+esac
+if git fetch --quiet origin "$base"; then
+  if ! git merge-base --is-ancestor "origin/$base" HEAD; then
+    echo "$branch is behind origin/$base. Bring in the latest changes first:"
+    echo "  npm run task:sync"
+    exit 1
+  fi
+else
+  echo "Could not fetch origin/$base; skipping the up-to-date check."
+fi
+
+# 3. Same checks as CI: lint, format, client build
+npm run check
