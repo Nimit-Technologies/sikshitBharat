@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { GraduationCap, ArrowUpRight, Menu, X } from 'lucide-react'
+import Container from '@/shared/components/common/container'
 
 const Header = ({ data }) => {
   const [activeLink, setActiveLink] = useState(data.navigation?.[0]?.label || 'Home')
@@ -19,7 +20,7 @@ const Header = ({ data }) => {
       transition={{ duration: 0.5 }}
       className="sticky top-0 z-50 w-full border-b border-line bg-ivory"
     >
-      <div className="mx-auto max-w-[1500px] px-[18px] lg:px-0">
+      <Container>
         {/* Header Main */}
         <div
           className={`flex items-center justify-between transition-all duration-300 ${
@@ -163,7 +164,7 @@ const Header = ({ data }) => {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </Container>
     </motion.header>
   )
 }

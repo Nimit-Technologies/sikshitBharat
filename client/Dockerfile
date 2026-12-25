@@ -8,7 +8,7 @@ RUN npm ci
 COPY . .
 
 # Vite bakes VITE_* values into the bundle at build time, so they are build args.
-ARG VITE_API_URL=/api
+ARG VITE_API_URL=/api/v1
 ARG VITE_CLERK_PUBLISHABLE_KEY
 ARG VITE_RAZORPAY_KEY_ID
 ENV VITE_API_URL=$VITE_API_URL \

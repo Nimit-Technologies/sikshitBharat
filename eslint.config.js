@@ -41,7 +41,13 @@ export default [
 
   // Backend and config/scripts (Node)
   {
-    files: ['server/**/*.js', 'client/scripts/**/*.mjs', '*.config.js', 'client/*.config.js'],
+    files: [
+      'server/**/*.js',
+      'client/scripts/**/*.mjs',
+      'scripts/**/*.mjs',
+      '*.config.js',
+      'client/*.config.js',
+    ],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.node },
   },
 

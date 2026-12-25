@@ -1,17 +1,16 @@
 import { motion } from 'framer-motion'
 import { Quote } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import { reveal } from '@/shared/lib/motion'
 
 const TestimonialSection = ({ data }) => {
   return (
     <section id={data.id} className="w-full bg-ivory py-12 sm:py-16 md:py-16 lg:py-24">
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+      <Container>
         {/* Section Heading */}
         <div className="text-center mb-10 sm:mb-12 lg:mb-14">
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+            {...reveal({ y: 15 }, { duration: 0.5 })}
             className="flex items-center justify-center gap-3 mb-6"
           >
             <span className="w-[29px] h-px bg-gold" />
@@ -24,10 +23,7 @@ const TestimonialSection = ({ data }) => {
           </motion.div>
 
           <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            {...reveal({ y: 20 })}
             className="font-display text-3xl sm:text-4xl md:text-[42px] lg:text-[48px] leading-[1.15] text-forest"
           >
             {data.title}
@@ -39,13 +35,7 @@ const TestimonialSection = ({ data }) => {
           {data.testimonials.map((item, index) => (
             <motion.article
               key={item.id}
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{
-                duration: 0.5,
-                delay: index * 0.12,
-              }}
+              {...reveal({ y: 25 }, { duration: 0.5, delay: index * 0.12 })}
               className="bg-white border border-line rounded-[12px] p-4 md:p-5 lg:p-[35px] min-h-[260px] sm:min-h-[280px] lg:min-h-[300px] flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(38,72,60,0.08)]"
             >
               {/* Quote Icon */}
@@ -71,7 +61,7 @@ const TestimonialSection = ({ data }) => {
             </motion.article>
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   )
 }

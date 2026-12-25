@@ -1,18 +1,18 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { HandHeart, CircleCheck, ArrowUpRight } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import Eyebrow from '@/shared/components/common/eyebrow'
+import { reveal } from '@/shared/lib/motion'
 
 const PurposeSection = ({ data }) => {
   return (
-    <section id={data.id} className="w-full overflow-hidden bg-[#f8f7f1] py-12 sm:py-16 md:py-16 lg:py-24">
-      <div className="mx-auto max-w-[1500px] px-[18px] lg:px-0">
+    <section id={data.id} className="w-full overflow-hidden bg-ivory py-12 sm:py-16 md:py-16 lg:py-24">
+      <Container>
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-8 lg:gap-16">
           {/* Left Image */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
+            {...reveal({ x: -30 }, { duration: 0.7 })}
             className="relative pb-5 pr-5 sm:pb-7 sm:pr-7"
           >
             <img
@@ -40,21 +40,11 @@ const PurposeSection = ({ data }) => {
           </motion.div>
 
           {/* Right Content */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="w-full"
-          >
+          <motion.div {...reveal({ x: 30 }, { duration: 0.7 })} className="w-full">
             {/* Eyebrow */}
-            <div className="mb-4 flex items-center gap-3 md:mb-4 lg:mb-6">
-              <span className="h-px w-7 shrink-0 bg-gold" />
-
-              <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-forest md:text-[9px] lg:text-[11px]">
-                {data.eyebrow}
-              </span>
-            </div>
+            <Eyebrow className="mb-4 md:mb-4 lg:mb-6" textClassName="md:text-[9px] lg:text-[11px]">
+              {data.eyebrow}
+            </Eyebrow>
 
             {/* Heading */}
             <h2 className="font-display text-3xl leading-[1.12] text-forest sm:text-4xl md:text-[34px] lg:text-[48px]">
@@ -90,7 +80,7 @@ const PurposeSection = ({ data }) => {
             {data.button && (
               <Link
                 to={data.button.href}
-                className="mt-6 inline-flex items-center gap-3 rounded-lg border border-line bg-[#fafaf6] px-4 py-2.5 text-xs font-medium text-ink shadow-sm transition-all duration-300 hover:bg-white hover:shadow-md md:mt-5 md:px-4 md:py-2.5 md:text-xs lg:mt-7 lg:px-5 lg:py-3 lg:text-sm"
+                className="mt-6 inline-flex items-center gap-3 rounded-lg border border-line bg-ivory px-4 py-2.5 text-xs font-medium text-ink shadow-sm transition-all duration-300 hover:bg-white hover:shadow-md md:mt-5 md:px-4 md:py-2.5 md:text-xs lg:mt-7 lg:px-5 lg:py-3 lg:text-sm"
               >
                 {data.button.label}
 
@@ -99,7 +89,7 @@ const PurposeSection = ({ data }) => {
             )}
           </motion.div>
         </div>
-      </div>
+      </Container>
     </section>
   )
 }

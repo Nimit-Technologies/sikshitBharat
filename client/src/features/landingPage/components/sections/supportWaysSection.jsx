@@ -1,6 +1,9 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Heart, HandHeart, UsersRound, Wallet, Handshake, ArrowUpRight } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import Eyebrow from '@/shared/components/common/eyebrow'
+import { reveal } from '@/shared/lib/motion'
 
 const iconMap = {
   heart: Heart,
@@ -12,23 +15,13 @@ const iconMap = {
 
 const SupportWaysSection = ({ data }) => {
   return (
-    <section id={data.id} className="w-full overflow-hidden bg-[#f8f7f1] py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto max-w-[1500px] px-[18px] lg:px-0">
+    <section id={data.id} className="w-full bg-ivory py-16 sm:py-20 lg:py-24 overflow-hidden">
+      <Container>
         {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto max-w-4xl text-center"
-        >
-          <div className="mb-6 flex items-center justify-center gap-3">
-            <span className="h-px w-7 bg-gold" />
-
-            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-forest">
-              {data.eyebrow}
-            </span>
-          </div>
+        <motion.div {...reveal({ y: 25 })} className="text-center max-w-4xl mx-auto">
+          <Eyebrow className="justify-center mb-6" textClassName="text-[11px]">
+            {data.eyebrow}
+          </Eyebrow>
 
           <h2 className="font-display text-3xl leading-tight text-forest sm:text-4xl lg:text-[48px]">
             {data.title}
@@ -47,13 +40,7 @@ const SupportWaysSection = ({ data }) => {
             return (
               <motion.div
                 key={item.title}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.5,
-                  delay: index * 0.1,
-                }}
+                {...reveal({ y: 25 }, { duration: 0.5, delay: index * 0.1 })}
                 className="flex min-h-[220px] flex-col rounded-xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6"
               >
                 {/* Icon */}
@@ -77,13 +64,7 @@ const SupportWaysSection = ({ data }) => {
         </div>
 
         {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mt-10 flex flex-col items-center text-center"
-        >
+        <motion.div {...reveal({ y: 20 })} className="mt-10 flex flex-col items-center text-center">
           {data.button && (
             <Link
               to={data.button.href}
@@ -97,7 +78,7 @@ const SupportWaysSection = ({ data }) => {
 
           <p className="mt-5 text-xs leading-6 text-muted-ink sm:text-[13px]">{data.paymentText}</p>
         </motion.div>
-      </div>
+      </Container>
     </section>
   )
 }

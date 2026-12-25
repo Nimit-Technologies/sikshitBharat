@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { GraduationCap, Leaf, ArrowUpRight, ArrowUp } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import { reveal } from '@/shared/lib/motion'
 
 const Footer = ({ data }) => {
   const handleBackToTop = () => {
@@ -12,17 +14,11 @@ const Footer = ({ data }) => {
 
   return (
     <footer className="w-full border-t-[3px] border-forest bg-ivory">
-      <div className="mx-auto max-w-[1500px] px-[18px] lg:px-0">
+      <Container>
         {/* Footer Main */}
         <div className="grid grid-cols-1 gap-10 pb-16 pt-14 sm:grid-cols-2 lg:grid-cols-[1.55fr_0.85fr_0.85fr_0.85fr_0.85fr] lg:gap-8 lg:pb-[72px] lg:pt-[70px]">
           {/* Brand Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="sm:col-span-2 lg:col-span-1"
-          >
+          <motion.div {...reveal({ y: 20 }, { duration: 0.5 })} className="sm:col-span-2 lg:col-span-1">
             {/* Logo */}
             <Link to="/" className="inline-flex items-center gap-3">
               <div className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full border border-line">
@@ -52,16 +48,7 @@ const Footer = ({ data }) => {
 
           {/* Footer Link Columns */}
           {data.columns.map((column, index) => (
-            <motion.div
-              key={column.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{
-                duration: 0.5,
-                delay: index * 0.08,
-              }}
-            >
+            <motion.div key={column.title} {...reveal({ y: 20 }, { duration: 0.5, delay: index * 0.08 })}>
               <h3 className="mb-7 font-sans text-[14px] font-bold text-forest">{column.title}</h3>
 
               <div className="flex flex-col items-start gap-3">
@@ -89,7 +76,7 @@ const Footer = ({ data }) => {
         </div>
 
         {/* Footer Bottom */}
-        <div className="border-t border-[#dcded6] py-6">
+        <div className="border-t border-line-strong py-6">
           <div className="flex flex-col items-center justify-between gap-5 md:flex-row">
             {/* Copyright */}
             <p className="text-center font-sans text-[11px] text-muted-ink md:text-left">{data.copyright}</p>
@@ -118,7 +105,7 @@ const Footer = ({ data }) => {
             </div>
           </div>
         </div>
-      </div>
+      </Container>
     </footer>
   )
 }

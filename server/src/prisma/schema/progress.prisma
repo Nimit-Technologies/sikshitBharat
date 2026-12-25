@@ -1,0 +1,45 @@
+enum ProgressStatus {
+  ACTIVE
+  AT_RISK
+  DROPPED
+}
+
+// Monthly update, due by the 7th.
+model ProgressEntry {
+  id               String         @id @default(cuid())
+  applicationId    String
+  reportDocumentId String?        @unique // optional institute report
+  month            DateTime       @db.Date // first day of the month
+  attendancePct    Decimal        @db.Decimal(4, 1)
+  testsTaken       Int
+  avgScorePct      Decimal        @db.Decimal(4, 1)
+  rank             String? // e.g. 34 / 210
+  subjectScores    Json
+  mentorRemark     String?
+  studentComment   String?
+  status           ProgressStatus @default(ACTIVE)
+  submittedAt      DateTime? // on time or late
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  application    Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  reportDocument Document?   @relation(fields: [reportDocumentId], references: [id], onDelete: SetNull)
+
+  @@unique([applicationId, month])
+}
+
+// Exam result, entered once.
+model FinalOutcome {
+  id                  String   @id @default(cuid())
+  applicationId       String   @unique
+  scorecardDocumentId String?  @unique
+  attempted           Boolean
+  qualified           Boolean?
+  scoreOrRank         String?
+  collegeAdmitted     String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  application       Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  scorecardDocument Document?   @relation(fields: [scorecardDocumentId], references: [id], onDelete: SetNull)
+}

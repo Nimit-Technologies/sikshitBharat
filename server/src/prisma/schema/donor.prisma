@@ -1,0 +1,34 @@
+enum DonorType {
+  INDIVIDUAL
+  COMPANY
+  NGO
+  MP_MLA
+}
+
+model DonorProfile {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  addressId   String?   @unique
+  donorType   DonorType
+  displayName String
+  isPublic    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  address   Address?   @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  donations Donation[]
+}
+
+// Donation amounts defined by admin.
+model Package {
+  id          String   @id @default(cuid())
+  createdById String?
+  name        String
+  amount      Int // paise
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User?      @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  donations Donation[]
+}

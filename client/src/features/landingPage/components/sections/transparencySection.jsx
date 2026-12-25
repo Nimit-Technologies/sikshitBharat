@@ -1,27 +1,20 @@
 import { motion } from 'framer-motion'
 import { Check, ShieldCheck } from 'lucide-react'
+import Container from '@/shared/components/common/container'
+import Eyebrow from '@/shared/components/common/eyebrow'
+import { reveal } from '@/shared/lib/motion'
 
 const TransparencySection = ({ data }) => {
   return (
-    <section id={data.id} className="w-full bg-[#eef1eb] py-16 sm:py-20 lg:py-24 overflow-hidden">
-      <div className="max-w-[1500px] mx-auto px-[18px] lg:px-0">
+    <section id={data.id} className="w-full bg-mist py-16 sm:py-20 lg:py-24 overflow-hidden">
+      <Container>
         <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-16 xl:gap-20">
           {/* Left Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="w-full"
-          >
+          <motion.div {...reveal({ y: 25 }, { duration: 0.7 })} className="w-full">
             {/* Eyebrow */}
-            <div className="flex items-center gap-3 mb-7">
-              <span className="w-7 h-px bg-gold" />
-
-              <span className="text-[11px] font-bold tracking-[0.22em] uppercase text-forest">
-                {data.eyebrow}
-              </span>
-            </div>
+            <Eyebrow className="mb-7" textClassName="text-[11px]">
+              {data.eyebrow}
+            </Eyebrow>
 
             {/* Heading */}
             <h2 className="font-display text-4xl sm:text-5xl lg:text-[48px] xl:text-[52px] leading-[1.2] text-forest">
@@ -47,15 +40,9 @@ const TransparencySection = ({ data }) => {
               {data.steps.map((step, index) => (
                 <motion.div
                   key={step.number}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{
-                    duration: 0.5,
-                    delay: index * 0.12,
-                  }}
+                  {...reveal({ y: 20 }, { duration: 0.5, delay: index * 0.12 })}
                   className={`grid grid-cols-[34px_minmax(0,1fr)_22px] sm:grid-cols-[42px_minmax(0,1fr)_24px] gap-3 sm:gap-4 py-6 ${
-                    index !== data.steps.length - 1 ? 'border-b border-[#d8ded5]' : ''
+                    index !== data.steps.length - 1 ? 'border-b border-line-strong' : ''
                   }`}
                 >
                   {/* Number */}
@@ -81,7 +68,7 @@ const TransparencySection = ({ data }) => {
             </div>
           </div>
         </div>
-      </div>
+      </Container>
     </section>
   )
 }
