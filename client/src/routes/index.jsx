@@ -16,6 +16,12 @@ import SchoolDetails from '@/pages/schoolDetails'
 import Marks from '@/pages/marks'
 import ExamCourse from '@/pages/examCourse'
 import RequestInstitute from '@/pages/requestInstitute'
+import FeeNeed from '@/pages/feeNeed'
+import Documents from '@/pages/documents'
+import IncomeProof from '@/pages/incomeProof'
+import YourStory from '@/pages/yourStory'
+import ReviewSubmit from '@/pages/reviewSubmit'
+import ApplicationStatus from '@/pages/applicationStatus'
 
 export const router = createBrowserRouter([
   {
@@ -62,7 +68,38 @@ export const router = createBrowserRouter([
     path: '/student/marks',
     element: <Marks />,
   },
-
+  {
+    path: '/student/exam-course',
+    element: <ExamCourse />,
+  },
+  {
+    path: '/student/request-institute',
+    element: <RequestInstitute />,
+  },
+  {
+    path: '/student/fee-need',
+    element: <FeeNeed />,
+  },
+  {
+    path: '/student/documents',
+    element: <Documents />,
+  },
+  {
+    path: '/student/income-proof',
+    element: <IncomeProof />,
+  },
+  {
+    path: '/student/your-story',
+    element: <YourStory />,
+  },
+  {
+    path: '/student/review-submit',
+    element: <ReviewSubmit />,
+  },
+  {
+    path: '/student/application-status',
+    element: <ApplicationStatus />,
+  },
   {
     path: '*',
     element: <NotFound />,
