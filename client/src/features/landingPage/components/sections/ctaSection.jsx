@@ -65,7 +65,7 @@ const CtaSection = ({ data }) => {
                       sm:w-auto
                       ${
                         isPrimary
-                          ? 'bg-gold text-forest-dark hover:bg-[#e0b969]'
+                          ? 'bg-gold text-forest-dark hover:bg-gold-dark'
                           : 'border border-white/40 text-white hover:bg-white/10'
                       }
                     `}

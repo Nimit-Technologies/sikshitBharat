@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { GraduationCap, HandHeart, Building2, Landmark, ArrowUpRight } from 'lucide-react'
 import Container from '@/shared/components/common/container'
-import Eyebrow from '@/shared/components/common/eyebrow'
+import SectionIntro from '@/features/landingPage/components/sectionIntro'
 import { reveal } from '@/shared/lib/motion'
 
 const iconMap = {
@@ -17,17 +17,7 @@ const ParticipationSection = ({ data }) => {
       <Container>
         {/* Section Header */}
         <motion.div {...reveal({ y: 25 })} className="max-w-4xl mx-auto text-center">
-          <Eyebrow className="justify-center mb-6" textClassName="text-[11px]">
-            {data.eyebrow}
-          </Eyebrow>
-
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[48px] leading-tight text-forest">
-            {data.title}
-          </h2>
-
-          <p className="mt-5 text-sm sm:text-base lg:text-[17px] leading-7 text-muted-ink">
-            {data.description}
-          </p>
+          <SectionIntro data={data} isCentered />
         </motion.div>
 
         {/* Participation Cards */}

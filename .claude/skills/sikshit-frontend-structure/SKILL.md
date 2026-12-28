@@ -5,7 +5,7 @@ description: Use when adding, moving or reviewing any file in client/src of the 
 
 # Sikshit Bharat frontend structure
 
-The client is organised by feature. Stack: React 19, Vite, plain JavaScript (no TypeScript), Tailwind 4, shadcn, Redux Toolkit with RTK Query, react-router 7, Clerk.
+The client is organised by feature. Everything for the student side lives in `features/student/`, and nowhere else. Auth is global: it lives in `features/auth/` and serves every role. Stack: React 19, Vite, plain JavaScript (no TypeScript), Tailwind 4, shadcn, Redux Toolkit with RTK Query, react-router 7, Clerk.
 
 ## Before you start
 
@@ -18,29 +18,41 @@ The client is organised by feature. Stack: React 19, Vite, plain JavaScript (no 
 
 ```
 client/src/
-├── App.jsx, main.jsx    providers and entry point
-├── routes/index.jsx     paths only, no page markup
+├── main.jsx             entry point: error boundary, router and providers
+├── App.jsx              every route, as <Routes> and <Route>
 ├── store/               configureStore + the one RTK Query API
 ├── pages/               only pages that belong to no feature: Home, NotFound
 ├── features/
 │   ├── landingPage/     landing page sections and their content
-│   ├── auth/            Google sign-up (Clerk), mobile OTP
-│   ├── eligibility/     eligibility check, not eligible, waitlist
-│   ├── application/     the student application form
-│   ├── student/         after approval: home, progress, funding
+│   ├── auth/            GLOBAL, for every role: sign in, verify mobile, account, Clerk token
+│   ├── student/         ALL student code, see below
 │   ├── donor/
 │   ├── verification/    verifier screens
 │   └── admin/
-└── shared/
+└── shared/              only code used by two or more features
     ├── components/ui/      shadcn components
-    ├── components/form/    form inputs used by several features
-    ├── components/layout/  header, footer, page shells
-    ├── components/common/
-    ├── hooks/
+    ├── components/form/    form inputs that auth also uses
+    ├── components/layout/  site header and footer
+    ├── components/common/  button, card, notice and small text, container, eyebrow
     └── lib/
 ```
 
-Inside a feature, create only what is needed:
+Everything a student sees or uses goes here:
+
+```
+features/student/
+├── slice.js         the unsaved application draft
+├── eligibility/     welcome, eligibility check, not eligible, no institute, waitlist,
+│                    and StudentSignIn and StudentVerifyMobile, which add student details to auth
+├── application/     the application form: steps/, pages/, components/, data/, lib/
+├── dashboard/       after approval: home, progress, monthly update, exam result, funding
+├── components/      used by several student areas: form/, layout/, common/
+├── data/            screens (each page's title and step), options, navigation, sample data
+├── hooks/
+└── lib/
+```
+
+Inside any other feature, create only what is needed:
 
 ```
 features/<name>/
@@ -52,40 +64,47 @@ features/<name>/
 └── data/          static content such as labels and options
 ```
 
-`features/application/` also has `steps/`, with one file or folder per form step: consent, aboutYou, school, course, documents, story, review.
+`features/student/application/steps/` has one file per form step: Consent, AboutYou, School, CourseFee, Documents, Story, Review.
 
 ## Where does a new file go?
 
 Take the first line that matches:
 
 1. A shadcn component: run `npm --prefix client run ui:add -- <name>` from the repo root. It goes in `shared/components/ui/`.
-2. A routed page of a feature: `features/<name>/pages/`. Never put it in `client/src/pages/`.
-3. A step of the student application: `features/application/steps/`.
-4. A basic form input (text input, select, checkbox, radio group, field wrapper): `shared/components/form/`.
+2. Sign in, OTP, session or account code: `features/auth/`, written for every role. A role passes its own paths, text and extra content as props or children. Never put student, donor or other role-specific code here.
+3. Anything for students: inside `features/student/`, never in `shared/`, `store/` or `client/src/pages/`.
+   - A form step: `application/steps/`.
+   - Another routed page: `pages/` in its area (`eligibility/`, `application/` or `dashboard/`). Add its path to `App.jsx`, and its title and step to `data/screens.js`.
+   - Used by one area: inside that area.
+   - Used by several areas: `components/`, `data/`, `hooks/` or `lib/` directly under `features/student/`. Form inputs go in `components/form/`.
+4. A routed page of another feature: `features/<name>/pages/`. Never put it in `client/src/pages/`.
 5. A call to the backend: `features/<name>/api.js`.
 6. Anything used by one feature: inside that feature.
-7. Anything used by two or more features: `shared/`.
+7. Anything used by two or more features: `shared/`. When a feature such as donor needs a student component, move that component to `shared/` then, not before.
 
 If no feature fits, name the new feature after the business area, using the matching folder name in `server/src/modules/` when there is one. Tell the user which name you chose.
 
 ## Import rules
 
 - Use the `@/` alias across folders. Relative imports are fine inside one feature.
-- `shared/` never imports from `features/`, `pages/` or `routes/`.
+- `shared/` never imports from `features/` or `pages/`.
 - A feature does not import another feature's components, pages or slice. It may use the query hooks exported from another feature's `api.js`. If it needs a component, move that component to `shared/`.
-- `routes/index.jsx` imports pages. Pages and features do not import from `routes/`.
+- `features/auth/` is the exception: any feature may import its pages, hooks and `slice.js`. Auth itself imports only from `shared/` and `store/`, never from another feature.
+- `App.jsx` imports pages and layouts and holds every route. There is no `routes/` folder. Only `main.jsx` imports `App.jsx`.
+- `store/index.js` imports each feature's `slice.js`.
+- Student areas do not import each other's files. If two areas need the same code, move it up to `features/student/`.
 
 ## Data and state
 
 - There is one RTK Query API, in `store/api.js`. Do not create a second one, and do not call `fetch` or axios from components. `features/donor/api.js` is the example to copy.
 - Use a slice only for state the server does not own, such as unsaved multi-step form values. Register it in `store/index.js`.
-- `data/` holds static content only. Do not put sample students, fake statuses or other server data there.
+- `data/` holds static content only. The exceptions are `features/student/data/sampleStudent.js` and the sample account in `features/auth/slice.js`, used while only the UI is being built. Replace them with API data later, and do not add other sample data files.
 
 ## Pages and layout
 
 - A page connects data to components and stays short. Form markup goes in a step or component.
-- Do not repeat the header, sidebar and page shell in every page. Use one layout component with nested routes and `<Outlet />`.
-- Define the list of application steps once in `features/application/` and use it for the sidebar, the home screen and back/next navigation.
+- Do not repeat the header, sidebar and page shell in every page. Use one layout component with nested routes and `<Outlet />`. The student layouts read each page's title and step from `features/student/data/screens.js`.
+- Define the list of application steps once in `features/student/application/` and use it for the sidebar, the home screen and back/next navigation.
 
 ## Naming
 

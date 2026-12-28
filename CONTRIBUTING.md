@@ -113,9 +113,8 @@ npm --prefix client run ui:add -- dialog
 
 ```
 client/src/
-├── App.jsx              providers: Clerk, Redux, router
-├── main.jsx             entry point
-├── routes/index.jsx     the router (paths only)
+├── App.jsx              every route (paths only)
+├── main.jsx             entry point and providers: router, Clerk, Redux
 ├── pages/               pages that belong to no single feature (Home)
 ├── features/<name>/     one folder per feature, created when you start it:
 │   ├── api.js           RTK Query endpoints (api.injectEndpoints)
@@ -149,7 +148,7 @@ server/src/
 - Data from the API goes through RTK Query (`api.js`); use a slice only for state the server doesn't own, such as a multi-step form.
 - Server routes: `requireAuth` makes the signed-in user available as `res.locals.user`; add `requireRole('ADMIN')` (or another role) after it to limit a route.
 - Don't create empty files or folders ahead of time; add them when the code needs them.
-- Shared files (`client/src/App.jsx`, `client/src/store/`, `client/src/routes/`, `server/src/app.js`, `server/src/prisma/schema/`) need extra care in review.
+- Shared files (`client/src/App.jsx`, `client/src/main.jsx`, `client/src/store/`, `server/src/app.js`, `server/src/prisma/schema/`) need extra care in review.
 - Third-party API calls live only in `server/src/integrations/`.
 
 ## Database changes (Prisma)

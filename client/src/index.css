@@ -4,6 +4,9 @@
 @import '@clerk/ui/themes/shadcn.css';
 @import '@fontsource-variable/manrope';
 @import '@fontsource/dm-serif-display/400.css';
+@import '@fontsource-variable/inter';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -12,6 +15,8 @@
   --font-sans: 'Manrope Variable', sans-serif;
   --font-display: 'DM Serif Display', serif;
   --font-heading: 'DM Serif Display', serif;
+  --font-student: 'Inter Variable', system-ui, sans-serif;
+  --font-student-display: 'Space Grotesk', Inter, sans-serif;
 
   /* Sikshit Bharat Colors */
   --color-ivory: #f8f7f1;
@@ -27,6 +32,20 @@
   --color-mist: #eef2eb;
   --color-paper: #f1f2ed;
   --color-gold-dark: #e0b969;
+
+  /* Student application (from the "Student screens (desktop) v3" design) */
+  --color-student-navy: #1e3a8a;
+  --color-student-blue: #1d4ed8;
+  --color-student-ink: #111827;
+  --color-student-label: #374151;
+  --color-student-muted: #4b5563;
+  --color-student-bg: #f3f4f8;
+  --color-student-tint: #e0e7ff;
+  --color-student-tint-soft: #eff6ff;
+  --color-student-readonly: #f9fafb;
+  --color-student-border: #d1d5db;
+  --color-student-line: #e5e7eb;
+  --color-student-success: #047857;
 
   /* Shadcn Colors */
   --color-sidebar-ring: var(--sidebar-ring);
@@ -206,13 +225,43 @@
   }
 }
 
-/* Keep anchored sections clear of the sticky header */
-section[id] {
-  scroll-margin-top: 68px;
-}
+/* The v3 student design uses the font's own line height unless a class sets one. */
+@layer base {
+  .student-screen {
+    --radius: 0.5rem;
+    line-height: normal;
+    --text-xs--line-height: normal;
+    --text-sm--line-height: normal;
+    --text-base--line-height: normal;
+    --text-lg--line-height: normal;
+    --text-xl--line-height: normal;
 
-@media (min-width: 1024px) {
-  section[id] {
-    scroll-margin-top: 108px;
+    /* The design's hex palette. Tailwind's own shades are slightly different. */
+    --color-gray-100: #f3f4f6;
+    --color-gray-400: #9ca3af;
+    --color-gray-500: #6b7280;
+    --color-gray-700: #374151;
+    --color-gray-800: #1f2937;
+    --color-slate-300: #cbd5e1;
+    --color-blue-100: #dbeafe;
+    --color-blue-200: #bfdbfe;
+    --color-emerald-50: #ecfdf5;
+    --color-emerald-100: #d1fae5;
+    --color-emerald-200: #a7f3d0;
+    --color-emerald-800: #065f46;
+    --color-orange-50: #fff7ed;
+    --color-orange-100: #ffedd5;
+    --color-orange-200: #fed7aa;
+    --color-orange-700: #c2410c;
+    --color-orange-800: #9a3412;
+    --color-amber-50: #fffbeb;
+    --color-amber-200: #fde68a;
+    --color-amber-800: #92400e;
+    --color-red-50: #fef2f2;
+    --color-red-100: #fee2e2;
+    --color-red-200: #fecaca;
+    --color-red-600: #dc2626;
+    --color-red-700: #b91c1c;
+    --color-red-800: #991b1b;
   }
 }

@@ -67,10 +67,6 @@ const Header = ({ data }) => {
 
           {/* Desktop Actions */}
           <div className="hidden shrink-0 items-center gap-[34px] lg:flex">
-            <Link to={data.login.href} className="font-sans text-[14px] text-ink hover:text-forest">
-              {data.login.label}
-            </Link>
-
             <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
               <Link
                 to={data.cta.href}
@@ -85,13 +81,6 @@ const Header = ({ data }) => {
           {/* Medium Screen Actions */}
           {!isMenuOpen && (
             <div className="ml-auto mr-3 hidden items-center gap-3 min-[540px]:flex lg:hidden">
-              <Link
-                to={data.login.href}
-                className="whitespace-nowrap font-sans text-[12px] text-ink sm:text-[13px]"
-              >
-                {data.login.label}
-              </Link>
-
               <Link
                 to={data.cta.href}
                 className="flex h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-[7px] bg-forest px-3 font-sans text-[12px] text-white sm:px-4 sm:text-[13px]"

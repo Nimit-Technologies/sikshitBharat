@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import Container from '@/shared/components/common/container'
-import Eyebrow from '@/shared/components/common/eyebrow'
+import SectionIntro from '@/features/landingPage/components/sectionIntro'
 import { reveal } from '@/shared/lib/motion'
 
 const JourneySection = ({ data }) => {
@@ -9,20 +9,7 @@ const JourneySection = ({ data }) => {
       <Container>
         {/* Section Header */}
         <motion.div {...reveal({ y: 25 })} className="text-center max-w-3xl mx-auto">
-          {/* Eyebrow */}
-          <Eyebrow className="justify-center mb-6" textClassName="text-[11px]">
-            {data.eyebrow}
-          </Eyebrow>
-
-          {/* Heading */}
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[48px] leading-tight text-forest">
-            {data.title}
-          </h2>
-
-          {/* Description */}
-          <p className="mt-5 text-sm sm:text-base lg:text-[17px] leading-7 text-muted-ink">
-            {data.description}
-          </p>
+          <SectionIntro data={data} isCentered />
         </motion.div>
 
         {/* Journey Timeline */}

@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Heart, ShieldCheck, GraduationCap } from 'lucide-react'
+import Eyebrow from '@/shared/components/common/eyebrow'
 
 const TrustPoints = ({ points, className, iconSize, iconClassName }) => (
   <motion.div
@@ -79,13 +80,9 @@ const HeroSection = ({ data }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="flex items-center gap-3 mb-6 lg:mb-8"
+            className="mb-6 lg:mb-8"
           >
-            <span className="w-7 h-px bg-gold shrink-0" />
-
-            <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-forest">
-              {data.eyebrow}
-            </span>
+            <Eyebrow>{data.eyebrow}</Eyebrow>
           </motion.div>
 
           {/* Heading */}

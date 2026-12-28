@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Heart, HandHeart, UsersRound, Wallet, Handshake, ArrowUpRight } from 'lucide-react'
 import Container from '@/shared/components/common/container'
-import Eyebrow from '@/shared/components/common/eyebrow'
+import SectionIntro from '@/features/landingPage/components/sectionIntro'
 import { reveal } from '@/shared/lib/motion'
 
 const iconMap = {
@@ -19,17 +19,7 @@ const SupportWaysSection = ({ data }) => {
       <Container>
         {/* Section Header */}
         <motion.div {...reveal({ y: 25 })} className="text-center max-w-4xl mx-auto">
-          <Eyebrow className="justify-center mb-6" textClassName="text-[11px]">
-            {data.eyebrow}
-          </Eyebrow>
-
-          <h2 className="font-display text-3xl leading-tight text-forest sm:text-4xl lg:text-[48px]">
-            {data.title}
-          </h2>
-
-          <p className="mt-5 text-sm leading-7 text-muted-ink sm:text-base lg:text-[17px]">
-            {data.description}
-          </p>
+          <SectionIntro data={data} isCentered />
         </motion.div>
 
         {/* Support Cards */}

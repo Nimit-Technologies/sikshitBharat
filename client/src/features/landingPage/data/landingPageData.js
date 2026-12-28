@@ -142,7 +142,7 @@ const landingPageData = {
         title: 'Students',
         description: 'Apply for educational sponsorship and track your application and progress.',
         buttonLabel: 'Apply Now',
-        href: '/student/application',
+        href: '/student/eligibility',
         background: 'white',
       },
       {
@@ -512,7 +512,7 @@ const landingPageData = {
     buttons: [
       {
         label: 'Apply for Sponsorship',
-        href: '/student/application',
+        href: '/student/eligibility',
         variant: 'primary',
         icon: 'arrow',
       },
@@ -567,7 +567,7 @@ const landingPageData = {
       {
         title: 'Get Started',
         links: [
-          { label: 'Apply for Sponsorship', href: '/student/application' },
+          { label: 'Apply for Sponsorship', href: '/student/eligibility' },
           { label: 'Support a Student', href: '#support-ways' },
         ],
       },
