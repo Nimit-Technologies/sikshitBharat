@@ -19,6 +19,11 @@ const landingPageData = {
       { label: 'FAQs', href: '#faq' },
     ],
 
+    login: {
+      label: 'Login',
+      href: '/student/sign-in',
+    },
+
     cta: {
       label: 'Get Started',
       href: '#get-started',
@@ -37,12 +42,12 @@ const landingPageData = {
 
     primaryButton: {
       label: 'Apply for Sponsorship',
-      href: '/apply',
+      href: '#application',
     },
 
     secondaryButton: {
       label: 'Support a Student',
-      href: '/support',
+      href: '#support-ways',
     },
 
     trustPoints: ['Verified applications', 'Transparent giving', 'Brighter futures'],
@@ -137,7 +142,7 @@ const landingPageData = {
         title: 'Students',
         description: 'Apply for educational sponsorship and track your application and progress.',
         buttonLabel: 'Apply Now',
-        href: '#student-registration',
+        href: '/student/application',
         background: 'white',
       },
       {
@@ -145,7 +150,7 @@ const landingPageData = {
         title: 'Individual Donors',
         description: 'Help deserving students continue their educational journey.',
         buttonLabel: 'Become a Donor',
-        href: '#donate',
+        href: '#support-ways',
         background: 'sage',
       },
       {
@@ -391,6 +396,7 @@ const landingPageData = {
       description: 'Only verified outcomes. Never invented numbers.',
     },
   },
+
   // Testimonials Data
   testimonials: {
     id: 'testimonials',
@@ -491,6 +497,7 @@ const landingPageData = {
       },
     ],
   },
+
   // CTA Data
   cta: {
     id: 'final-cta',
@@ -505,13 +512,13 @@ const landingPageData = {
     buttons: [
       {
         label: 'Apply for Sponsorship',
-        href: '#apply',
+        href: '/student/application',
         variant: 'primary',
         icon: 'arrow',
       },
       {
         label: 'Become a Donor',
-        href: '#donate',
+        href: '#support-ways',
         variant: 'secondary',
         icon: 'heart',
       },
@@ -560,8 +567,8 @@ const landingPageData = {
       {
         title: 'Get Started',
         links: [
-          { label: 'Apply for Sponsorship', href: '#apply' },
-          { label: 'Support a Student', href: '#donate' },
+          { label: 'Apply for Sponsorship', href: '/student/application' },
+          { label: 'Support a Student', href: '#support-ways' },
         ],
       },
     ],
