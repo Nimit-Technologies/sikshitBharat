@@ -19,6 +19,11 @@ const landingPageData = {
       { label: 'FAQs', href: '#faq' },
     ],
 
+    login: {
+      label: 'Login',
+      href: '/student/sign-in',
+    },
+
     cta: {
       label: 'Get Started',
       href: '#get-started',
