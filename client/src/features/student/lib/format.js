@@ -18,9 +18,13 @@ export const parseDate = (value) => {
 export const formatDate = (value) =>
   parseDate(value)?.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) ?? value
 
+// "29 Dec"
+export const formatShortDate = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+
+// Returns null for anything that is not a real date in the past.
 export const getAge = (dateOfBirth, today = new Date()) => {
   const date = parseDate(dateOfBirth)
-  if (!date) return null
+  if (!date || date > today) return null
 
   const hadBirthday =
     today.getMonth() > date.getMonth() ||
@@ -28,4 +32,5 @@ export const getAge = (dateOfBirth, today = new Date()) => {
   return today.getFullYear() - date.getFullYear() - (hadBirthday ? 0 : 1)
 }
 
-export const getPublicName = ({ firstName, lastName }) => `${firstName} ${lastName.charAt(0)}.`
+export const getPublicName = ({ firstName, lastName }) =>
+  [firstName, lastName && `${lastName.charAt(0)}.`].filter(Boolean).join(' ')

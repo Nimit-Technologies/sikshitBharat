@@ -4,11 +4,10 @@ import { toNumber } from '@/features/student/lib/format'
 
 const sum = (rows) => rows.reduce((total, row) => total + toNumber(row.amount), 0)
 
-export const getCourse = (courseId) =>
-  institute.courses.find((course) => course.id === courseId) ?? institute.courses[0]
+export const getCourse = (courseId) => institute.courses.find((course) => course.id === courseId)
 
 // "Jan 2027 – May 2027 · Kankarbagh · Classroom" → "Jan 2027 batch"
-export const getBatchLabel = (batch) => `${batch.split(' – ')[0]} batch`
+export const getBatchLabel = (batch) => (batch ? `${batch.split(' – ')[0]} batch` : '')
 
 export const isPhotoShown = ({ photo }) => photo === photoChoices[0]
 
@@ -16,7 +15,7 @@ export const isPhotoShown = ({ photo }) => photo === photoChoices[0]
 export const amountProps = { inputMode: 'numeric', pattern: '[0-9,]+', title: 'Numbers only' }
 
 export const getRequestedNeed = ({ courseId, costs, deductions }) =>
-  Math.max(0, getCourse(courseId).fee + sum(costs) - sum(deductions))
+  Math.max(0, (getCourse(courseId)?.fee ?? 0) + sum(costs) - sum(deductions))
 
 export const getRequiredDocuments = ({ studentClass }) => [
   'class10',

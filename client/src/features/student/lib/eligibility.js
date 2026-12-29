@@ -4,6 +4,11 @@ const MINIMUM_CLASS_10 = { JEE: 60, NEET: 70, CUET: 60 }
 
 export const getMinimumClass10 = (exam) => MINIMUM_CLASS_10[exam]
 
+// True once every eligibility question has an answer.
+export const hasAnswers = ({ studentClass, passingYear, exam, class10, income, state }) =>
+  [studentClass, exam, class10, income, state].every(Boolean) &&
+  (studentClass !== 'Dropper' || Boolean(passingYear))
+
 // Returns an error per answer that does not qualify, plus the approved institutes nearby.
 export const checkEligibility = ({ studentClass, passingYear, exam, class10, income, state }) => {
   const errors = {}

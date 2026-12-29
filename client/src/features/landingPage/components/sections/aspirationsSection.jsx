@@ -54,7 +54,7 @@ const AspirationsSection = ({ data }) => {
                 className="min-w-0"
               >
                 <Link
-                  to={item.href || '#'}
+                  to={item.href}
                   className="block overflow-hidden rounded-xl border border-line bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg"
                 >
                   {/* Icon Area */}

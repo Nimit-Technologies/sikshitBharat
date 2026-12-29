@@ -21,7 +21,7 @@ const DraftExpired = () => {
       description={`You did not submit within 30 days, so this draft was closed on 14 Feb 2027. Start a new draft to apply for ${ACADEMIC_YEAR}.`}
       actions={
         <>
-          <Button to="/student" variant="text">
+          <Button to="/student/home" variant="text">
             Exit
           </Button>
           <Button onClick={handleStart}>Start a new draft</Button>

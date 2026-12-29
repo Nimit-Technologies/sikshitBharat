@@ -4,7 +4,7 @@ import { Button, Notice, ScreenCard, SmallText } from '@/shared/components/commo
 import { FormInput } from '@/shared/components/form'
 import { FieldGrid, FormSelect, FormTextarea } from '@/features/student/components/form'
 import { exams } from '@/features/student/data/options'
-import { institute, sampleForms } from '@/features/student/data/sampleStudent'
+import { institute } from '@/features/student/data/sampleStudent'
 import useFormValues from '@/features/student/hooks/useFormValues'
 import { getBatchLabel, getCourse } from '@/features/student/application/lib/application'
 import { selectStudent } from '@/features/student/slice'
@@ -20,15 +20,17 @@ const ChangeExam = () => {
     exam: otherExams[0],
     institute: instituteLabel,
     courseId: institute.courses[0].id,
-    reason: sampleForms.switchReason,
+    reason: '',
   })
 
+  const course = getCourse(courseFee.courseId)
   const currentCourse = [
     eligibility.exam,
-    institute.name,
-    `${eligibility.exam} ${getCourse(courseFee.courseId).name}`,
+    course && `${institute.name} · ${eligibility.exam} ${course.name}`,
     getBatchLabel(courseFee.batch),
-  ].join(' · ')
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
   // TODO: open the institute search when SEARCH_ANOTHER is picked.
   // TODO: send the switch request through the API.

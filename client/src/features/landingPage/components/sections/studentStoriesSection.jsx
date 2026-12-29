@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { GraduationCap, ShieldCheck, ArrowUpRight } from 'lucide-react'
 import Container from '@/shared/components/common/container'
@@ -20,13 +21,13 @@ const StudentStoriesSection = ({ data }) => {
 
           {/* Eligibility Button */}
           {data.button && (
-            <a
-              href={data.button.href}
+            <Link
+              to={data.button.href}
               className="inline-flex items-center justify-center gap-3 self-start lg:self-auto shrink-0 px-5 py-3 rounded-lg border border-line bg-ivory text-ink text-sm sm:text-base font-medium shadow-sm hover:bg-sage transition-all duration-300"
             >
               {data.button.label}
               <ArrowUpRight size={19} strokeWidth={1.8} />
-            </a>
+            </Link>
           )}
         </motion.div>
 

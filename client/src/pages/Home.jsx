@@ -1,6 +1,3 @@
-import Header from '@/shared/components/layout/header'
-import Footer from '@/shared/components/layout/footer'
-
 import HeroSection from '@/features/landingPage/components/sections/heroSection'
 import FeatureStrip from '@/features/landingPage/components/sections/featureStrip'
 import PurposeSection from '@/features/landingPage/components/sections/purposeSection'
@@ -35,17 +32,11 @@ const sections = [
 ]
 
 const Home = () => (
-  <>
-    <Header data={landingPageData.header} />
-
-    <main>
-      {sections.map(([Section, key]) => (
-        <Section key={key} data={landingPageData[key]} />
-      ))}
-    </main>
-
-    <Footer data={landingPageData.footer} />
-  </>
+  <main>
+    {sections.map(([Section, key]) => (
+      <Section key={key} data={landingPageData[key]} />
+    ))}
+  </main>
 )
 
 export default Home

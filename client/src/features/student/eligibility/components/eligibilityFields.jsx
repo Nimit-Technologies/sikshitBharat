@@ -27,6 +27,8 @@ const EligibilityFields = ({
         name="passingYear"
         label="Class 12 passing year"
         options={passingYears}
+        placeholder="Choose…"
+        required={values.studentClass === 'Dropper'}
         value={values.passingYear}
         onChange={onChange}
         hint="Only 1 drop year is allowed."
@@ -59,7 +61,7 @@ const EligibilityFields = ({
         onChange={(value) => setValue('exam', value)}
         hint={
           !isReadOnly &&
-          `Each exam has its own Class 10 minimum. ${values.exam} needs ${getMinimumClass10(values.exam)}%.`
+          `Each exam has its own Class 10 minimum.${values.exam && ` ${values.exam} needs ${getMinimumClass10(values.exam)}%.`}`
         }
       />
 
@@ -80,6 +82,8 @@ const EligibilityFields = ({
           name="income"
           label="Family income per year"
           options={incomeBands.map((band) => band.label)}
+          placeholder="Choose…"
+          required
           value={values.income}
           onChange={onChange}
           hint={!isReadOnly && 'Up to ₹3 lakh a year. You will upload proof later.'}
@@ -92,6 +96,8 @@ const EligibilityFields = ({
           name="state"
           label="Your state"
           options={states}
+          placeholder="Choose…"
+          required
           value={values.state}
           onChange={onChange}
           hint="We check there is an approved coaching institute for your exam near you."

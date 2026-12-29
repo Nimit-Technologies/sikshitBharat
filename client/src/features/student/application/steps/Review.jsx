@@ -30,6 +30,8 @@ const Review = () => {
   const hasConsent = completedSteps.includes(1)
   const hasPhoto = isPhotoShown(consent)
 
+  const isDone = (step) => completedSteps.includes(step)
+
   const summary = [
     {
       title: 'Guardian and consent',
@@ -43,34 +45,40 @@ const Review = () => {
     {
       title: 'About you',
       path: '/student/about-you',
-      detail: joinParts(
-        `${about.firstName} ${about.lastName}`,
-        formatDate(consent.dateOfBirth),
-        eligibility.studentClass,
-        eligibility.income,
-        `${about.city}, ${about.district} ${about.pinCode}`,
-      ),
+      detail:
+        isDone(2) &&
+        joinParts(
+          `${about.firstName} ${about.lastName}`,
+          formatDate(consent.dateOfBirth),
+          eligibility.studentClass,
+          eligibility.income,
+          `${about.city}, ${about.district} ${about.pinCode}`,
+        ),
     },
     {
       title: 'School and marks',
       path: '/student/school',
-      detail: joinParts(
-        school.name.split(',')[0],
-        school.board,
-        `Class 10: ${eligibility.class10}%${eligibility.digilocker ? ' (DigiLocker)' : ''}`,
-      ),
+      detail:
+        isDone(3) &&
+        joinParts(
+          school.name.split(',')[0],
+          school.board,
+          `Class 10: ${eligibility.class10}%${eligibility.digilocker ? ' (DigiLocker)' : ''}`,
+        ),
     },
     {
       title: 'Exam, course and fee',
       path: '/student/course-fee',
-      detail: courseFee.requestedInstitute
-        ? joinParts(eligibility.exam, courseFee.requestedInstitute, 'waiting for approval')
-        : joinParts(
-            eligibility.exam,
-            institute.name,
-            getBatchLabel(courseFee.batch),
-            `${formatRupees(getRequestedNeed(courseFee))} requested`,
-          ),
+      detail:
+        isDone(4) &&
+        (courseFee.requestedInstitute
+          ? joinParts(eligibility.exam, courseFee.requestedInstitute, 'waiting for approval')
+          : joinParts(
+              eligibility.exam,
+              institute.name,
+              getBatchLabel(courseFee.batch),
+              `${formatRupees(getRequestedNeed(courseFee))} requested`,
+            )),
     },
     {
       title: 'Documents',
@@ -80,7 +88,8 @@ const Review = () => {
     {
       title: 'Your story',
       path: '/student/story',
-      detail: joinParts(`${story.text.length} characters`, hasPhoto ? 'photo shown' : 'photo hidden'),
+      detail:
+        isDone(6) && joinParts(`${story.text.length} characters`, hasPhoto ? 'photo shown' : 'photo hidden'),
     },
   ]
 
@@ -124,7 +133,7 @@ const Review = () => {
     >
       <Panel>
         {summary.map(({ title, detail, path }) => (
-          <PanelRow key={title} title={title} detail={detail}>
+          <PanelRow key={title} title={title} detail={detail || 'Not filled in yet'}>
             <Button to={path} variant="link" aria-label={`Edit ${title}`}>
               Edit
             </Button>

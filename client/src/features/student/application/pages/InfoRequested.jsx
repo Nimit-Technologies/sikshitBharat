@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { Button, Notice, ScreenCard, SmallText } from '@/shared/components/common'
 import { Panel, PanelRow } from '@/features/student/components/common'
 import { FormTextarea } from '@/features/student/components/form'
-import { sampleForms } from '@/features/student/data/sampleStudent'
 
 const timeline = [
   { label: 'Submitted', date: '2 Jan', status: 'done' },
@@ -20,7 +19,7 @@ const dotStyles = { done: 'bg-student-success', current: 'bg-amber-700' }
 
 const InfoRequested = () => {
   const navigate = useNavigate()
-  const [reply, setReply] = useState(sampleForms.verifierReply)
+  const [reply, setReply] = useState('')
 
   // TODO: send the reply to the verifier through the API.
   const handleSubmit = () => navigate('/student/home')

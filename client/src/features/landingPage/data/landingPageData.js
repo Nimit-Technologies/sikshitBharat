@@ -9,24 +9,25 @@ const landingPageData = {
     },
 
     navigation: [
-      { label: 'Home', href: '#home' },
-      { label: 'About Us', href: '#our-purpose' },
-      { label: 'How It Works', href: '#how-it-works' },
-      { label: 'Students', href: '#student-stories' },
-      { label: 'Donors', href: '#support-ways' },
-      { label: 'Impact', href: '#impact' },
-      { label: 'Testimonials', href: '#testimonials' },
-      { label: 'FAQs', href: '#faq' },
+      { label: 'Home', href: '/#home' },
+      { label: 'About Us', href: '/#our-purpose' },
+      { label: 'How It Works', href: '/#how-it-works' },
+      { label: 'Students', href: '/#student-stories' },
+      { label: 'Donors', href: '/#support-ways' },
+      { label: 'Impact', href: '/#impact' },
+      { label: 'Testimonials', href: '/#testimonials' },
+      { label: 'FAQs', href: '/#faq' },
     ],
-
-    login: {
-      label: 'Login',
-      href: '/student/sign-in',
-    },
 
     cta: {
       label: 'Get Started',
-      href: '#get-started',
+      href: '/student',
+    },
+
+    // Replaces the button above once signed in.
+    dashboard: {
+      label: 'My Dashboard',
+      href: '/student/home',
     },
   },
 
@@ -42,7 +43,7 @@ const landingPageData = {
 
     primaryButton: {
       label: 'Apply for Sponsorship',
-      href: '#application',
+      href: '/student/eligibility',
     },
 
     secondaryButton: {
@@ -122,7 +123,7 @@ const landingPageData = {
 
     button: {
       label: 'Learn More',
-      href: '#about',
+      href: '#how-it-works',
     },
   },
 
@@ -158,7 +159,7 @@ const landingPageData = {
         title: 'Companies',
         description: 'Support education through structured CSR contributions.',
         buttonLabel: 'Partner With Us',
-        href: '#partnership',
+        href: '#support-ways',
         background: 'ivory',
       },
       {
@@ -166,7 +167,7 @@ const landingPageData = {
         title: 'NGOs & Trusts',
         description: 'Join hands to make educational sponsorship more accessible.',
         buttonLabel: 'Get Involved',
-        href: '#get-involved',
+        href: '#support-ways',
         background: 'white',
       },
     ],
@@ -236,7 +237,7 @@ const landingPageData = {
         subtitle: 'Engineering Aspirants',
         description: 'For the minds that will build tomorrow.',
         classes: ['Class 11', 'Class 12', 'Dropper'],
-        href: '#jee',
+        href: '/student/eligibility',
       },
       {
         icon: 'neet',
@@ -244,7 +245,7 @@ const landingPageData = {
         subtitle: 'Medical Aspirants',
         description: 'For the hearts that will care for others.',
         classes: ['Class 11', 'Class 12', 'Dropper'],
-        href: '#neet',
+        href: '/student/eligibility',
       },
       {
         icon: 'cuet',
@@ -252,7 +253,7 @@ const landingPageData = {
         subtitle: 'University Entrance Aspirants',
         description: 'For the dreams that deserve to go further.',
         classes: ['Class 11', 'Class 12', 'Dropper'],
-        href: '#cuet',
+        href: '/student/eligibility',
       },
     ],
   },
@@ -269,7 +270,7 @@ const landingPageData = {
 
     button: {
       label: 'Student Eligibility',
-      href: '#student-eligibility',
+      href: '/student/eligibility',
     },
 
     emptyState: {
@@ -324,7 +325,7 @@ const landingPageData = {
 
     button: {
       label: 'Explore Giving Options',
-      href: '#giving-options',
+      href: '#faq',
     },
 
     paymentText: 'Payment methods in the full platform: UPI · Debit/Credit Cards · Net Banking · Wallets',
@@ -388,7 +389,7 @@ const landingPageData = {
 
     button: {
       label: 'View Impact Commitment',
-      href: '#impact-commitment',
+      href: '#transparency',
     },
 
     imageCard: {
@@ -541,34 +542,34 @@ const landingPageData = {
       {
         title: 'Explore',
         links: [
-          { label: 'Home', href: '#home' },
-          { label: 'About Us', href: '#our-purpose' },
-          { label: 'How It Works', href: '#how-it-works' },
-          { label: 'Our Impact', href: '#impact' },
+          { label: 'Home', href: '/#home' },
+          { label: 'About Us', href: '/#our-purpose' },
+          { label: 'How It Works', href: '/#how-it-works' },
+          { label: 'Our Impact', href: '/#impact' },
         ],
       },
       {
         title: 'Get Involved',
         links: [
-          { label: 'Students', href: '#student-stories' },
-          { label: 'Become a Donor', href: '#support-ways' },
-          { label: 'Companies', href: '#who-can-be-a-part' },
-          { label: 'NGOs & Trusts', href: '#who-can-be-a-part' },
+          { label: 'Students', href: '/#student-stories' },
+          { label: 'Become a Donor', href: '/#support-ways' },
+          { label: 'Companies', href: '/#who-can-be-a-part' },
+          { label: 'NGOs & Trusts', href: '/#who-can-be-a-part' },
         ],
       },
       {
         title: 'Resources',
         links: [
-          { label: 'Testimonials', href: '#testimonials' },
-          { label: 'FAQs', href: '#faq' },
-          { label: 'Transparency', href: '#transparency' },
+          { label: 'Testimonials', href: '/#testimonials' },
+          { label: 'FAQs', href: '/#faq' },
+          { label: 'Transparency', href: '/#transparency' },
         ],
       },
       {
         title: 'Get Started',
         links: [
           { label: 'Apply for Sponsorship', href: '/student/eligibility' },
-          { label: 'Support a Student', href: '#support-ways' },
+          { label: 'Support a Student', href: '/#support-ways' },
         ],
       },
     ],

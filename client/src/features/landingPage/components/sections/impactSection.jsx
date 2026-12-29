@@ -42,7 +42,7 @@ const ImpactSection = ({ data }) => {
             {/* Button */}
             {data.button && (
               <Link
-                to={data.button.href || '#impact-commitment'}
+                to={data.button.href}
                 className="mt-5 inline-flex items-center gap-2 rounded-lg border border-line bg-ivory px-4 py-2.5 text-xs font-medium text-ink shadow-sm transition-all duration-300 hover:bg-sage md:mt-4 md:gap-2 md:px-3 md:py-2 md:text-[10px] lg:mt-7 lg:gap-3 lg:px-5 lg:py-3 lg:text-base"
               >
                 {data.button.label}

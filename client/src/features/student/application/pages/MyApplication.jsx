@@ -26,7 +26,7 @@ const MyApplication = () => {
       }
       actions={
         <>
-          <Button to="/student" variant="text">
+          <Button to="/student/home" variant="text">
             Save and exit
           </Button>
           <Button to={nextStep.path}>
@@ -38,7 +38,8 @@ const MyApplication = () => {
       <StepList getStatus={getStatus} />
 
       <Notice>
-        Draft saved automatically. Kept for 30 days. We’ll send an SMS 3 days before it expires.
+        Each step you save is kept in this browser tab, even after a refresh. Closing the tab or logging out
+        clears it.
       </Notice>
 
       {!hasConsent && (

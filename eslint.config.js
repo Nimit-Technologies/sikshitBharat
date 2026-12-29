@@ -6,7 +6,7 @@ import prettier from 'eslint-config-prettier'
 
 export default [
   {
-    ignores: ['**/node_modules/**', '**/dist/**', 'server/src/prisma/generated/**'],
+    ignores: ['**/node_modules/**', '**/dist/**', '**/.agents/**', 'server/src/prisma/generated/**'],
   },
 
   js.configs.recommended,

@@ -1,14 +1,15 @@
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { Button, ScreenCard } from '@/shared/components/common'
 import { PanelRow, SectionHeading } from '@/features/student/components/common'
 import { FormInput } from '@/shared/components/form'
 import { FieldGrid, FormSelect, PillGroup } from '@/features/student/components/form'
 import { casteCategories, districts, genders } from '@/features/student/data/options'
-import { selectAccount } from '@/features/auth/slice'
+import useAccount from '@/features/auth/hooks/useAccount'
+import useStudent from '@/features/student/hooks/useStudent'
 import useFormValues from '@/features/student/hooks/useFormValues'
 import { formatMobile, isMobile, MOBILE_ERROR, mobileDigits } from '@/shared/lib/mobile'
-import { completeStep, saveSection, selectStudent } from '@/features/student/slice'
+import { completeStep, saveSection } from '@/features/student/slice'
 
 const getAlternateMobileError = (value, account, consent) => {
   if (!value) return ''
@@ -21,8 +22,8 @@ const getAlternateMobileError = (value, account, consent) => {
 const AboutYou = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
-  const account = useSelector(selectAccount)
-  const { eligibility, consent, about } = useSelector(selectStudent)
+  const account = useAccount()
+  const { eligibility, consent, about } = useStudent()
   const { values, field, choiceField } = useFormValues(about)
 
   const alternateMobileError = getAlternateMobileError(values.alternateMobile, account, consent)
@@ -46,6 +47,7 @@ const AboutYou = () => {
       title="About you"
       description="Use your name exactly as on your Class 10 certificate. Only your state and district are shown to sponsors."
       onSubmit={handleSubmit}
+      blockedReason={values.gender ? '' : 'Choose a gender.'}
       actions={
         <>
           <Button variant="text" onClick={handleSaveDraft}>
@@ -147,7 +149,13 @@ const AboutYou = () => {
           readOnly
           hint="From your eligibility check."
         />
-        <FormSelect {...field('district')} label="District" options={districts} />
+        <FormSelect
+          {...field('district')}
+          label="District"
+          options={districts}
+          placeholder="Choose…"
+          required
+        />
         <FormInput {...field('city')} label="City / town / village" required />
       </FieldGrid>
 

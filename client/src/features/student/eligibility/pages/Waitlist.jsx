@@ -1,15 +1,19 @@
 import { useSelector } from 'react-redux'
+import { Navigate } from 'react-router-dom'
 import { Button, Notice, ScreenCard, SmallText } from '@/shared/components/common'
 import { Badge, Panel } from '@/features/student/components/common'
 import { formatMobile } from '@/shared/lib/mobile'
-import { selectAccount } from '@/features/auth/slice'
-import { sampleForms } from '@/features/student/data/sampleStudent'
+import useAccount from '@/features/auth/hooks/useAccount'
+import useLogOut from '@/features/auth/hooks/useLogOut'
 import { selectStudent } from '@/features/student/slice'
 
 const Waitlist = () => {
-  const account = useSelector(selectAccount)
+  const account = useAccount()
+  const logOut = useLogOut('/student')
   const { eligibility } = useSelector(selectStudent)
-  const { exam, state } = eligibility
+  const { exam, state, isWaitlisted } = eligibility
+
+  if (!isWaitlisted) return <Navigate to="/student/home" replace />
 
   return (
     <ScreenCard
@@ -17,10 +21,10 @@ const Waitlist = () => {
       description={`We’ll tell you as soon as an approved ${exam} institute is added in ${state}.`}
       actions={
         <>
-          <Button to="/student/eligibility" variant="outline">
+          <Button to="/student/edit-answers" variant="outline">
             Change my answers
           </Button>
-          <Button to="/student" variant="text">
+          <Button variant="text" onClick={logOut}>
             Log out
           </Button>
           <Button to="/student/application">Request an institute instead</Button>
@@ -29,7 +33,7 @@ const Waitlist = () => {
     >
       <Panel title="Your waitlist" tone="muted" aside={<Badge tone="warning">Waiting</Badge>}>
         <p className="text-sm leading-normal">
-          {exam} · {state} · joined {sampleForms.waitlistJoinedOn}
+          {exam} · {state}
         </p>
         <SmallText>
           We’ll send an SMS to {formatMobile(account.mobile)} and an email to {account.email}.

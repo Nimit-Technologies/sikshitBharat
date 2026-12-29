@@ -6,7 +6,6 @@ import { Panel } from '@/features/student/components/common'
 import { FormInput } from '@/shared/components/form'
 import { FieldGrid, UploadControl } from '@/features/student/components/form'
 import { examSubjects, percentageProps } from '@/features/student/data/options'
-import { sampleForms } from '@/features/student/data/sampleStudent'
 import useFormValues from '@/features/student/hooks/useFormValues'
 import { selectStudent } from '@/features/student/slice'
 
@@ -19,7 +18,12 @@ const MonthlyUpdate = () => {
   const [report, setReport] = useState('')
   const { field } = useFormValues({
     ...Object.fromEntries(subjects.map((subject) => [subject, ''])),
-    ...sampleForms.monthlyUpdate,
+    attendance: '',
+    tests: '',
+    averageScore: '',
+    rank: '',
+    remark: '',
+    comment: '',
   })
 
   // TODO: save the draft and the update through the API.

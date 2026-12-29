@@ -7,7 +7,7 @@ import { institute } from '@/features/student/data/sampleStudent'
 
 // Search the approved institutes, then choose a course and a batch.
 const InstitutePicker = ({ exam, state, courseId, batch, onCourseChange, onBatchChange }) => {
-  const [search, setSearch] = useState(institute.city)
+  const [search, setSearch] = useState('')
 
   const isMatch =
     institute.state === state &&
@@ -34,6 +34,8 @@ const InstitutePicker = ({ exam, state, courseId, batch, onCourseChange, onBatch
           <FormSelect
             name="courseId"
             label="Course"
+            required
+            placeholder="Choose…"
             options={courseOptions}
             value={courseId}
             onChange={(event) => onCourseChange(event.target.value)}
@@ -55,6 +57,7 @@ const InstitutePicker = ({ exam, state, courseId, batch, onCourseChange, onBatch
                   <input
                     type="radio"
                     name="batch"
+                    required
                     value={label}
                     checked={batch === label}
                     onChange={() => onBatchChange(label)}

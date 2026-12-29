@@ -8,9 +8,10 @@ import { formatRupees } from '@/features/student/lib/format'
 import { selectStudent } from '@/features/student/slice'
 
 const StudentHome = () => {
-  const { eligibility } = useSelector(selectStudent)
+  const { eligibility, completedSteps } = useSelector(selectStudent)
   const { state } = useLocation()
   const { verifiedNeed, funded } = funding
+  const isSubmitted = completedSteps.includes(7)
 
   return (
     <ScreenCard
@@ -23,12 +24,21 @@ const StudentHome = () => {
         </Notice>
       )}
 
-      <Notice>
-        <strong>Next task:</strong> April progress update, due 7 May.{' '}
-        <Link to="/student/monthly-update" className="text-student-blue underline">
-          Add it now
-        </Link>
-      </Notice>
+      {isSubmitted ? (
+        <Notice>
+          <strong>Next task:</strong> April progress update, due 7 May.{' '}
+          <Link to="/student/monthly-update" className="text-student-blue underline">
+            Add it now
+          </Link>
+        </Notice>
+      ) : (
+        <Notice tone="warning">
+          <strong>You haven’t submitted your application yet.</strong>{' '}
+          <Link to="/student/application" className="text-student-blue underline">
+            {completedSteps.length > 0 ? 'Continue your application' : 'Start your application'}
+          </Link>
+        </Notice>
+      )}
 
       <Panel
         title="Your funding"

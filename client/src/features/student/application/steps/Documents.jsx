@@ -40,10 +40,7 @@ const Documents = () => {
   const save = (values) => dispatch(saveSection({ section: 'documents', values }))
 
   // TODO: fetch the documents from DigiLocker through the API.
-  const handleFetch = () => {
-    save({ isDigilockerFetched: true })
-    dispatch(saveSection({ section: 'eligibility', values: { digilocker: true } }))
-  }
+  const handleFetch = () => save({ isDigilockerFetched: true })
 
   const handleContinue = () => {
     if (missing.length === 0) dispatch(completeStep(5))
@@ -142,12 +139,6 @@ const Documents = () => {
           id: 'caste',
           title: 'Caste certificate',
           numberLabel: 'Certificate number',
-          isOptional: true,
-        })}
-        {renderRow({
-          id: 'consentForm',
-          title: 'Guardian consent form (signed)',
-          detail: 'Only if the paper form was used in step 1',
           isOptional: true,
         })}
       </Panel>

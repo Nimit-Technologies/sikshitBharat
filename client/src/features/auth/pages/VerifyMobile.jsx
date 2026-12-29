@@ -1,35 +1,32 @@
 import { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { Button, Notice, ScreenCard } from '@/shared/components/common'
 import { FormInput, OtpInput } from '@/shared/components/form'
+import useAccount from '@/features/auth/hooks/useAccount'
 import useCountdown from '@/features/auth/hooks/useCountdown'
-import { isMobile, isOtpComplete, MOBILE_ERROR } from '@/shared/lib/mobile'
-import { saveAccount, selectAccount } from '@/features/auth/slice'
+import { formatMobile, isMobile, isOtpComplete, MOBILE_ERROR } from '@/shared/lib/mobile'
+import { saveAccount } from '@/features/auth/slice'
 
-// Sample value; the API will say how many tries are left.
-const TRIES_LEFT = 4
-
-// What the design shows when the screen opens: a code already sent and half typed.
-const SAMPLE_CODE = '481'
-const SAMPLE_EXPIRY = 272
-const SAMPLE_RESEND = 24
+// Seconds.
+const CODE_EXPIRY = 300
+const RESEND_WAIT = 30
 
 const CodeEntry = ({ mobile, code, onChange }) => {
-  const expiry = useCountdown(SAMPLE_EXPIRY)
-  const resend = useCountdown(SAMPLE_RESEND)
+  const expiry = useCountdown(CODE_EXPIRY)
+  const resend = useCountdown(RESEND_WAIT)
 
   const handleResend = () => {
     onChange('')
-    expiry.restart(300)
-    resend.restart(30)
+    expiry.restart()
+    resend.restart()
   }
 
   return (
     <>
       <div className="h-px bg-student-line" />
 
-      <OtpInput label={`Enter the code sent to ${mobile}`} value={code} onChange={onChange} />
+      <OtpInput label={`Enter the code sent to ${formatMobile(mobile)}`} value={code} onChange={onChange} />
 
       <div className="flex justify-between text-[13px] text-student-muted">
         <span>{expiry.remaining > 0 ? `Code expires in ${expiry.label}` : 'Code expired'}</span>
@@ -43,9 +40,7 @@ const CodeEntry = ({ mobile, code, onChange }) => {
         )}
       </div>
 
-      <Notice tone="warning">
-        Wrong code? You have {TRIES_LEFT} tries left. After 5 wrong tries, wait 15 minutes.
-      </Notice>
+      <Notice tone="warning">Wrong code? After 5 wrong tries, wait 15 minutes.</Notice>
     </>
   )
 }
@@ -54,10 +49,10 @@ const CodeEntry = ({ mobile, code, onChange }) => {
 const VerifyMobile = ({ nextPath, mobileHint }) => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
-  const account = useSelector(selectAccount)
+  const account = useAccount()
   const [mobile, setMobile] = useState(account.mobile)
-  const [isCodeSent, setIsCodeSent] = useState(true)
-  const [code, setCode] = useState(SAMPLE_CODE)
+  const [isCodeSent, setIsCodeSent] = useState(false)
+  const [code, setCode] = useState('')
   const [error, setError] = useState('')
 
   // TODO: send and check the code through the API.

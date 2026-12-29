@@ -8,6 +8,7 @@ import { PillGroup } from '@/features/student/components/form'
 import { cuetSubjects } from '@/features/student/data/options'
 import useFormValues from '@/features/student/hooks/useFormValues'
 import { checkEligibility, getMinimumClass10 } from '@/features/student/lib/eligibility'
+import { toNumber } from '@/features/student/lib/format'
 import { completeStep, saveSection, selectStudent } from '@/features/student/slice'
 
 const CourseFee = () => {
@@ -19,6 +20,14 @@ const CourseFee = () => {
 
   const { errors, institutes } = checkEligibility(eligibility)
   const isMissingSubjects = exam === 'CUET' && values.cuetSubjects.length === 0
+
+  const isMissingProof = values.costs.some(({ amount, proof }) => toNumber(amount) > 0 && !proof)
+
+  const getBlockedReason = () => {
+    // The search can hide the institute, and with it the two required fields.
+    if (!values.courseId || !values.batch) return 'Choose a course and a batch.'
+    return isMissingProof ? 'Upload a proof for each cost you added.' : ''
+  }
 
   const handleSubmit = () => {
     // Choosing an approved institute replaces an earlier request.
@@ -32,6 +41,7 @@ const CourseFee = () => {
       title="Your coaching and fee"
       description="Pick your course. The fee fills in from the institute’s fee list, so you don’t have to know it."
       onSubmit={handleSubmit}
+      blockedReason={getBlockedReason()}
       actions={
         <>
           <Button to="/student/request-institute" variant="outline">
@@ -55,7 +65,7 @@ const CourseFee = () => {
           `From your eligibility check. Your Class 10 marks (${class10}%) meet the ${exam} rule (${getMinimumClass10(exam)}% or more).`
         }
       >
-        <Button to="/student/eligibility" variant="link">
+        <Button to="/student/edit-answers" state={{ returnPath: '/student/course-fee' }} variant="link">
           Change
         </Button>
       </PanelRow>

@@ -2,7 +2,7 @@ import { applicationNumber } from './sampleStudent'
 
 // What the student layouts show around each screen, by its path under /student (see App.jsx).
 // `title` is text or a function of the student. `step` is the application step, `isExpired` marks
-// every step as expired, `active` is the navigation label and `badge` sits in the top bar.
+// every step as expired, `active` is the navigation label and `badge` sits in the top bar (also a function if it depends on the student).
 const screens = {
   application: { title: 'My application' },
   'draft-expired': { title: 'My application', isExpired: true },
@@ -27,9 +27,9 @@ const screens = {
   },
   'change-exam': { title: 'Change exam', active: 'Exam and course' },
   home: {
-    title: ({ about }) => `Hi ${about.firstName}`,
+    title: ({ about }) => `Hi ${about.firstName}`.trim(),
     active: 'Home',
-    badge: { tone: 'success', label: 'Enrolled' },
+    badge: ({ completedSteps }) => completedSteps.includes(7) && { tone: 'success', label: 'Enrolled' },
   },
   progress: { title: 'Progress', active: 'Progress', badge: { tone: 'success', label: 'Active' } },
   'monthly-update': { title: 'April 2027 update', active: 'Progress' },

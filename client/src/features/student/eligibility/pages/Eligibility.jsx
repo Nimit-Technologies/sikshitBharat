@@ -1,11 +1,9 @@
-import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import EligibilityFields from '@/features/student/eligibility/components/eligibilityFields'
-import { Button, Notice, ScreenCard, SmallText } from '@/shared/components/common'
-import { DigilockerButton, Panel } from '@/features/student/components/common'
+import { Button, Notice, ScreenCard } from '@/shared/components/common'
 import useFormValues from '@/features/student/hooks/useFormValues'
-import { checkEligibility } from '@/features/student/lib/eligibility'
+import { checkEligibility, hasAnswers } from '@/features/student/lib/eligibility'
 import { saveSection, selectStudent } from '@/features/student/slice'
 
 const Eligibility = () => {
@@ -13,19 +11,13 @@ const Eligibility = () => {
   const dispatch = useDispatch()
   const { eligibility } = useSelector(selectStudent)
   const { values, handleChange, setValue } = useFormValues(eligibility)
-  const [isFetched, setIsFetched] = useState(false)
   const { isEligible, institutes } = checkEligibility(values)
 
   const handleSubmit = () => {
-    dispatch(saveSection({ section: 'eligibility', values }))
+    dispatch(saveSection({ section: 'eligibility', values: { ...values, isWaitlisted: false } }))
     if (!isEligible) navigate('/student/not-eligible')
-    else navigate(institutes > 0 ? '/student/sign-in' : '/student/no-institute')
-  }
-
-  // TODO: fetch the marks from DigiLocker through the API.
-  const handleFetch = () => {
-    setIsFetched(true)
-    setValue('digilocker', true)
+    else if (institutes > 0) navigate('/student/sign-in', { state: { isEligible } })
+    else navigate('/student/no-institute')
   }
 
   return (
@@ -33,6 +25,7 @@ const Eligibility = () => {
       title="Check if you can apply"
       description="Five quick questions. Nothing is saved until you sign up."
       onSubmit={handleSubmit}
+      blockedReason={hasAnswers(values) ? '' : 'Answer every question, including your class and exam.'}
       actions={
         <>
           <Button to="/student" variant="text">
@@ -44,29 +37,7 @@ const Eligibility = () => {
         </>
       }
     >
-      <EligibilityFields
-        values={values}
-        setValue={setValue}
-        onChange={(event) => {
-          handleChange(event)
-          // Marks typed by hand are no longer the ones DigiLocker verified.
-          if (event.target.name === 'class10') {
-            setIsFetched(false)
-            setValue('digilocker', false)
-          }
-        }}
-      />
-
-      <Panel
-        title="Faster: use DigiLocker"
-        tone="muted"
-        aside={<DigilockerButton isFetched={isFetched} onFetch={handleFetch} />}
-      >
-        <SmallText>
-          Sign in to DigiLocker to fill your Class 10 marks from your CBSE or state board marksheet. Your
-          marks are then verified now, not after you apply.
-        </SmallText>
-      </Panel>
+      <EligibilityFields values={values} setValue={setValue} onChange={handleChange} />
 
       {isEligible && institutes > 0 && (
         <Notice tone="success">

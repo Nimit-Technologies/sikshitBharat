@@ -1,17 +1,23 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useAuth, UserButton } from '@clerk/react'
 import { GraduationCap, ArrowUpRight, Menu, X } from 'lucide-react'
 import Container from '@/shared/components/common/container'
 
 const Header = ({ data }) => {
-  const [activeLink, setActiveLink] = useState(data.navigation?.[0]?.label || 'Home')
+  const { pathname, hash } = useLocation()
+  const { isSignedIn } = useAuth()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
-  const handleNavigation = (label) => {
-    setActiveLink(label)
-    setIsMenuOpen(false)
-  }
+  // The menu links to sections of the landing page, so nothing is active on other pages.
+  const activeHref = pathname === '/' ? `/${hash || '#home'}` : null
+
+  // Signed-in users get a way back to their dashboard. Only the landing page needs it.
+  const signedInAction = pathname === '/' ? data.dashboard : null
+  const action = isSignedIn ? signedInAction : data.cta
+
+  const closeMenu = () => setIsMenuOpen(false)
 
   return (
     <motion.header
@@ -28,34 +34,34 @@ const Header = ({ data }) => {
           }`}
         >
           {/* Logo */}
-          <Link to="/" onClick={() => setIsMenuOpen(false)} className="flex shrink-0 items-center gap-3">
+          <Link to="/" onClick={closeMenu} className="flex shrink-0 items-center gap-3">
             <div className="flex h-[40px] w-[40px] items-center justify-center rounded-full border border-line lg:h-[50px] lg:w-[50px]">
               <GraduationCap size={28} strokeWidth={1.5} className="text-forest" />
             </div>
 
             <div>
-              <h1 className="font-display text-[21px] font-normal leading-tight text-forest lg:text-[27px]">
+              <div className="font-display text-[21px] font-normal leading-tight text-forest lg:text-[27px]">
                 {data.logo.title}
-              </h1>
+              </div>
 
               <p className="mt-1 font-sans text-[8px] text-muted-ink lg:text-[9px]">{data.logo.tagline}</p>
             </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="ml-auto mr-auto hidden items-center gap-[26px] pl-10 lg:flex">
+          <nav className="ml-auto mr-auto hidden items-center gap-2.5 pl-2 lg:flex xl:gap-[26px] xl:pl-10">
             {data.navigation.map((item) => (
               <Link
                 key={item.label}
                 to={item.href}
-                onClick={() => handleNavigation(item.label)}
+                onClick={closeMenu}
                 className={`relative whitespace-nowrap py-2 font-sans text-[14px] transition-colors ${
-                  activeLink === item.label ? 'font-semibold text-forest' : 'text-muted-ink hover:text-forest'
+                  activeHref === item.href ? 'font-semibold text-forest' : 'text-muted-ink hover:text-forest'
                 }`}
               >
                 {item.label}
 
-                {activeLink === item.label && (
+                {activeHref === item.href && (
                   <motion.span
                     layoutId="activeHeaderLink"
                     className="absolute bottom-0 left-0 h-[2px] w-full bg-gold"
@@ -66,28 +72,41 @@ const Header = ({ data }) => {
           </nav>
 
           {/* Desktop Actions */}
-          <div className="hidden shrink-0 items-center gap-[34px] lg:flex">
-            <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
-              <Link
-                to={data.cta.href}
-                className="flex h-[50px] min-w-[147px] items-center justify-center gap-3 rounded-[7px] bg-forest px-5 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-forest-dark"
-              >
-                {data.cta.label}
-                <ArrowUpRight size={19} />
-              </Link>
-            </motion.div>
-          </div>
+          {action && (
+            <div className="hidden shrink-0 items-center gap-[34px] lg:flex">
+              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
+                <Link
+                  to={action.href}
+                  className="flex h-[50px] min-w-[147px] items-center justify-center gap-2 rounded-[7px] bg-forest px-4 xl:gap-3 xl:px-5 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-forest-dark"
+                >
+                  {action.label}
+                  <ArrowUpRight size={19} />
+                </Link>
+              </motion.div>
+            </div>
+          )}
 
           {/* Medium Screen Actions */}
-          {!isMenuOpen && (
+          {action && !isMenuOpen && (
             <div className="ml-auto mr-3 hidden items-center gap-3 min-[540px]:flex lg:hidden">
               <Link
-                to={data.cta.href}
+                to={action.href}
                 className="flex h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-[7px] bg-forest px-3 font-sans text-[12px] text-white sm:px-4 sm:text-[13px]"
               >
-                {data.cta.label}
+                {action.label}
                 <ArrowUpRight size={16} />
               </Link>
+            </div>
+          )}
+
+          {/* Signed-in user, on every screen size */}
+          {isSignedIn && (
+            <div
+              className={`ml-auto mr-3 flex shrink-0 items-center lg:mr-0 ${
+                action ? 'lg:ml-3 xl:ml-4' : 'lg:ml-0'
+              } ${action && !isMenuOpen ? 'min-[540px]:max-lg:ml-0' : ''}`}
+            >
+              <UserButton appearance={{ elements: { avatarBox: { width: '40px', height: '40px' } } }} />
             </div>
           )}
 
@@ -120,9 +139,9 @@ const Header = ({ data }) => {
                     <Link
                       key={item.label}
                       to={item.href}
-                      onClick={() => handleNavigation(item.label)}
+                      onClick={closeMenu}
                       className={`flex min-h-[56px] items-center px-2 font-sans text-[15px] transition-colors sm:text-[16px] ${
-                        activeLink === item.label ? 'font-semibold text-forest' : 'text-ink hover:text-forest'
+                        activeHref === item.href ? 'font-semibold text-forest' : 'text-ink hover:text-forest'
                       }`}
                     >
                       {item.label}
@@ -131,24 +150,18 @@ const Header = ({ data }) => {
                 </nav>
 
                 {/* Bottom Actions */}
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <Link
-                    to={data.login.href}
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex h-[45px] items-center justify-center rounded-[8px] border border-line bg-white font-sans text-[14px] text-ink shadow-sm transition-colors hover:border-forest"
-                  >
-                    {data.login.label}
-                  </Link>
-
-                  <Link
-                    to={data.cta.href}
-                    onClick={() => setIsMenuOpen(false)}
-                    className="flex h-[45px] items-center justify-center gap-2 rounded-[8px] bg-forest font-sans text-[14px] text-white transition-colors hover:bg-forest-dark"
-                  >
-                    {data.cta.label}
-                    <ArrowUpRight size={18} />
-                  </Link>
-                </div>
+                {action && (
+                  <div className="mt-3 grid">
+                    <Link
+                      to={action.href}
+                      onClick={closeMenu}
+                      className="flex h-[45px] items-center justify-center gap-2 rounded-[8px] bg-forest font-sans text-[14px] text-white transition-colors hover:bg-forest-dark"
+                    >
+                      {action.label}
+                      <ArrowUpRight size={18} />
+                    </Link>
+                  </div>
+                )}
               </div>
             </motion.div>
           )}

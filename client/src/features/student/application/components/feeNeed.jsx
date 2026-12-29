@@ -20,9 +20,13 @@ const FeeNeed = ({ courseId, costs, deductions, onCostsChange, onDeductionsChang
       <Panel title="Costs">
         <PanelRow
           title="Course fee"
-          detail={`Filled from ${institute.name}’s fee list · ${course.instalments} instalments · can’t be edited`}
+          detail={
+            course
+              ? `Filled from ${institute.name}’s fee list · ${course.instalments} instalments · can’t be edited`
+              : 'Filled in when you choose a course.'
+          }
         >
-          <span className="text-sm font-semibold">{formatRupees(course.fee)}</span>
+          {course && <span className="text-sm font-semibold">{formatRupees(course.fee)}</span>}
         </PanelRow>
 
         <p className="text-[13px] font-semibold leading-normal text-student-label">

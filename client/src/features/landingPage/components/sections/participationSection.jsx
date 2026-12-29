@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { GraduationCap, HandHeart, Building2, Landmark, ArrowUpRight } from 'lucide-react'
 import Container from '@/shared/components/common/container'
@@ -60,13 +61,13 @@ const ParticipationSection = ({ data }) => {
                 </div>
 
                 {/* Link */}
-                <a
-                  href={item.href}
+                <Link
+                  to={item.href}
                   className="inline-flex items-center gap-2 mt-auto pt-7 text-sm font-semibold text-forest w-fit hover:text-terracotta transition-colors duration-300"
                 >
                   {item.buttonLabel}
                   <ArrowUpRight size={18} strokeWidth={1.8} />
-                </a>
+                </Link>
               </motion.div>
             )
           })}

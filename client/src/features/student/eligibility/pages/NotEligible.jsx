@@ -1,11 +1,15 @@
 import { useSelector } from 'react-redux'
+import { Navigate } from 'react-router-dom'
 import EligibilityFields from '@/features/student/eligibility/components/eligibilityFields'
 import { Button, Notice, ScreenCard } from '@/shared/components/common'
-import { checkEligibility } from '@/features/student/lib/eligibility'
+import { checkEligibility, hasAnswers } from '@/features/student/lib/eligibility'
 import { selectStudent } from '@/features/student/slice'
 
 const NotEligible = () => {
   const { eligibility } = useSelector(selectStudent)
+
+  // Opened by its address, without doing the check first.
+  if (!hasAnswers(eligibility)) return <Navigate to="/student/eligibility" replace />
 
   return (
     <ScreenCard

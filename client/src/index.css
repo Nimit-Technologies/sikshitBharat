@@ -8,6 +8,9 @@
 @import '@fontsource/space-grotesk/600.css';
 @import '@fontsource/space-grotesk/700.css';
 
+/* Agent skills are not part of the app, so Tailwind must not read their class names. */
+@source not '../.agents';
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

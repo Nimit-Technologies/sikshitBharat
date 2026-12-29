@@ -5,17 +5,27 @@ import { Button, Notice, ScreenCard } from '@/shared/components/common'
 import { FormInput } from '@/shared/components/form'
 import { FieldGrid, FormSelect, UploadControl } from '@/features/student/components/form'
 import { districts } from '@/features/student/data/options'
-import { sampleForms } from '@/features/student/data/sampleStudent'
 import { amountProps } from '@/features/student/application/lib/application'
 import useFormValues from '@/features/student/hooks/useFormValues'
 import { completeStep, saveSection, selectStudent } from '@/features/student/slice'
+
+const emptyRequest = {
+  instituteName: '',
+  city: '',
+  district: '',
+  phone: '',
+  contactPerson: '',
+  courseName: '',
+  courseFee: '',
+  instalments: '1',
+}
 
 const RequestInstitute = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const { eligibility } = useSelector(selectStudent)
   const [receipt, setReceipt] = useState('')
-  const { values, field } = useFormValues(sampleForms.instituteRequest)
+  const { values, field } = useFormValues(emptyRequest)
 
   // TODO: send the request through the API.
   const handleSubmit = () => {

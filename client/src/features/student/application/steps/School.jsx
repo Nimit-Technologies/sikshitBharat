@@ -21,9 +21,14 @@ const School = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const { eligibility, school } = useSelector(selectStudent)
-  const { values, handleChange, field, choiceField } = useFormValues(school)
+  const { values, handleChange, field, choiceField } = useFormValues({
+    ...school,
+    state: school.state || eligibility.state,
+  })
   const isDropper = eligibility.studentClass === 'Dropper'
   const [class10, setClass10] = useState(eligibility.class10)
+  // Marks typed by hand are no longer the ones DigiLocker verified.
+  const isVerified = eligibility.digilocker && class10 === eligibility.class10
 
   // CBSE converts CGPA to a percentage by multiplying by 9.5.
   const handleCgpaChange = (event) => {
@@ -36,7 +41,7 @@ const School = () => {
 
   const handleSubmit = () => {
     dispatch(saveSection({ section: 'school', values }))
-    dispatch(saveSection({ section: 'eligibility', values: { class10 } }))
+    dispatch(saveSection({ section: 'eligibility', values: { class10, digilocker: isVerified } }))
     dispatch(completeStep(3))
     navigate('/student/course-fee')
   }
@@ -46,6 +51,7 @@ const School = () => {
       title="Your school and marks"
       description="Class 11 and 12: your current school. Droppers: the school where you passed Class 12."
       onSubmit={handleSubmit}
+      blockedReason={values.type ? '' : 'Choose the school type.'}
       actions={
         <>
           <Button to="/student/about-you" variant="text">
@@ -57,7 +63,7 @@ const School = () => {
     >
       <SectionHeading number={1}>Class 10 result</SectionHeading>
 
-      {eligibility.digilocker && (
+      {isVerified && (
         <>
           <Panel
             title="Class 10 marksheet"
@@ -85,7 +91,14 @@ const School = () => {
 
       <Panel title="Class 10 without DigiLocker" tone="dashed" aside={<Badge>Shown if not fetched</Badge>}>
         <FieldGrid rowGap="gap-y-3">
-          <FormSelect {...field('class10Board')} id="manualBoard" label="Board" options={boards} />
+          <FormSelect
+            {...field('class10Board')}
+            id="manualBoard"
+            label="Board"
+            options={boards}
+            placeholder="Choose…"
+            required
+          />
           <FormInput {...field('class10Roll')} label="Roll number" required />
           <FormInput
             id="manualPercentage"
@@ -108,7 +121,13 @@ const School = () => {
             onChange={handleCgpaChange}
             hint="0–10. CBSE: CGPA × 9.5 = %. We save both."
           />
-          <FormSelect {...field('class10Passed')} label="Passed in" options={['Mar 2025', 'Mar 2024']} />
+          <FormSelect
+            {...field('class10Passed')}
+            label="Passed in"
+            options={['Mar 2025', 'Mar 2024']}
+            placeholder="Choose…"
+            required
+          />
         </FieldGrid>
         <SmallText>Upload the marksheet in step 5.</SmallText>
       </Panel>
@@ -119,7 +138,13 @@ const School = () => {
         aside={<Badge>Droppers only · hidden for Class 11 and 12</Badge>}
       >
         <FieldGrid rowGap="gap-y-3">
-          <FormSelect {...field('class12Board')} label="Board" options={schoolBoards} />
+          <FormSelect
+            {...field('class12Board')}
+            label="Board"
+            options={schoolBoards}
+            placeholder="Choose…"
+            required={isDropper}
+          />
           <FormInput
             {...field('class12Roll')}
             label="Roll number"
@@ -133,7 +158,13 @@ const School = () => {
             required={isDropper}
             placeholder="0–100"
           />
-          <FormSelect {...field('class12Passed')} label="Passed in" options={['Mar 2026', 'Mar 2025']} />
+          <FormSelect
+            {...field('class12Passed')}
+            label="Passed in"
+            options={['Mar 2026', 'Mar 2025']}
+            placeholder="Choose…"
+            required={isDropper}
+          />
         </FieldGrid>
       </Panel>
 
@@ -142,14 +173,20 @@ const School = () => {
       <FormInput {...field('name')} id="schoolName" label="School name" required />
 
       <FieldGrid columns={3}>
-        <FormSelect {...field('state')} label="State" options={states} />
-        <FormSelect {...field('district')} label="District" options={districts} />
+        <FormSelect {...field('state')} label="State" options={states} placeholder="Choose…" required />
+        <FormSelect
+          {...field('district')}
+          label="District"
+          options={districts}
+          placeholder="Choose…"
+          required
+        />
         <FormInput {...field('city')} label="City / town" required />
       </FieldGrid>
 
       <FieldGrid>
-        <FormSelect {...field('board')} label="Board" options={schoolBoards} />
-        <FormSelect {...field('medium')} label="Medium" options={mediums} />
+        <FormSelect {...field('board')} label="Board" options={schoolBoards} placeholder="Choose…" required />
+        <FormSelect {...field('medium')} label="Medium" options={mediums} placeholder="Choose…" required />
       </FieldGrid>
 
       <PillGroup label="School type" options={schoolTypes} {...choiceField('type')} />
