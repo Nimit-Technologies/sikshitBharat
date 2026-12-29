@@ -22,7 +22,7 @@ const FeatureStrip = ({ data }) => {
               <motion.div
                 key={item.title}
                 {...reveal({ y: 15 }, { duration: 0.5, delay: index * 0.1 })}
-                className="flex items-center gap-2 sm:gap-3 lg:gap-4 min-w-0"
+                className="flex items-start sm:items-center gap-2 sm:gap-3 lg:gap-4 min-w-0"
               >
                 {/* Icon */}
                 <div className="shrink-0 text-forest">
@@ -35,11 +35,9 @@ const FeatureStrip = ({ data }) => {
 
                 {/* Content */}
                 <div className="min-w-0">
-                  <h3 className="text-xs sm:text-sm font-semibold text-forest leading-5">{item.title}</h3>
+                  <h3 className="text-[13px] sm:text-sm font-semibold text-forest leading-5">{item.title}</h3>
 
-                  <p className="mt-1 text-[10px] sm:text-xs text-muted-ink leading-4 sm:leading-5">
-                    {item.description}
-                  </p>
+                  <p className="mt-1 text-xs text-muted-ink leading-4 sm:leading-5">{item.description}</p>
                 </div>
               </motion.div>
             )

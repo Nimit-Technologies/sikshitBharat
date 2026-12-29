@@ -1,7 +1,6 @@
 model Consent {
   id                    String        @id @default(cuid())
   applicationId         String        @unique
-  formDocumentId        String?       @unique // only if the paper form was used
   type                  ConsentType
   method                ConsentMethod
   otpMobile             String?
@@ -11,10 +10,9 @@ model Consent {
   acceptedAt            DateTime?
   photoConsent          Boolean       @default(false)
   textVersion           String // e.g. v1.1
-  verifierConfirmedAt   DateTime? // required for shared phone or paper form
+  verifierConfirmedAt   DateTime? // required for shared phone
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
 
-  application  Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  formDocument Document?   @relation(fields: [formDocumentId], references: [id], onDelete: SetNull)
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
 }

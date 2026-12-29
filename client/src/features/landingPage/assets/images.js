@@ -1,5 +1,5 @@
-import studentsClassroom from './images/students-classroom.jpg'
-import purposeStudents from './images/purpose-students.jpg'
+import studentsClassroom from './images/students-classroom.webp'
+import purposeStudents from './images/purpose-students.webp'
 
 const images = {
   studentsClassroom,

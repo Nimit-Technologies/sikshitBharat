@@ -1,6 +1,8 @@
 import { Fragment } from 'react'
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import { ArrowUpRight, Heart, ShieldCheck, GraduationCap } from 'lucide-react'
+import Eyebrow from '@/shared/components/common/eyebrow'
 
 const TrustPoints = ({ points, className, iconSize, iconClassName }) => (
   <motion.div
@@ -16,7 +18,7 @@ const TrustPoints = ({ points, className, iconSize, iconClassName }) => (
 
     {points.slice(1).map((point) => (
       <Fragment key={point}>
-        <span className="text-gold">•</span>
+        <span className="hidden text-gold sm:inline">•</span>
         <span>{point}</span>
       </Fragment>
     ))}
@@ -78,13 +80,9 @@ const HeroSection = ({ data }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="flex items-center gap-3 mb-6 lg:mb-8"
+            className="mb-6 lg:mb-8"
           >
-            <span className="w-7 h-px bg-gold shrink-0" />
-
-            <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.22em] uppercase text-forest">
-              {data.eyebrow}
-            </span>
+            <Eyebrow>{data.eyebrow}</Eyebrow>
           </motion.div>
 
           {/* Heading */}
@@ -113,23 +111,23 @@ const HeroSection = ({ data }) => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.3 }}
-            className="flex items-center gap-3 mt-6 lg:mt-8"
+            className="flex flex-col min-[480px]:flex-row min-[480px]:items-center gap-3 mt-6 lg:mt-8"
           >
-            <a
-              href={data.primaryButton.href}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 sm:px-7 py-3.5 sm:py-4 rounded-lg bg-forest text-white text-[11px] sm:text-sm font-semibold shadow-sm hover:bg-forest-dark transition-all duration-300 whitespace-nowrap"
+            <Link
+              to={data.primaryButton.href}
+              className="min-[480px]:flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 sm:px-7 py-3.5 sm:py-4 rounded-lg bg-forest text-white text-sm font-semibold shadow-sm hover:bg-forest-dark transition-all duration-300 whitespace-nowrap"
             >
               {data.primaryButton.label}
               <ArrowUpRight size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" />
-            </a>
+            </Link>
 
-            <a
-              href={data.secondaryButton.href}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 sm:px-7 py-3.5 sm:py-4 rounded-lg bg-white/80 border border-line text-ink text-[11px] sm:text-sm font-semibold shadow-sm hover:bg-white transition-all duration-300 whitespace-nowrap"
+            <Link
+              to={data.secondaryButton.href}
+              className="min-[480px]:flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-3 sm:px-7 py-3.5 sm:py-4 rounded-lg bg-white/80 border border-line text-ink text-sm font-semibold shadow-sm hover:bg-white transition-all duration-300 whitespace-nowrap"
             >
               {data.secondaryButton.label}
               <Heart size={16} className="shrink-0 sm:w-[18px] sm:h-[18px]" strokeWidth={1.8} />
-            </a>
+            </Link>
           </motion.div>
 
           {/* Desktop Trust Points */}
@@ -145,13 +143,13 @@ const HeroSection = ({ data }) => {
       {/* Mobile Trust Points */}
       <TrustPoints
         points={data.trustPoints}
-        className="relative z-10 gap-x-2 gap-y-2 px-5 pb-4 text-[10px] sm:text-xs lg:hidden"
+        className="relative z-10 gap-x-3 gap-y-2 px-[18px] pb-5 text-xs sm:gap-x-2 lg:hidden"
         iconSize={15}
         iconClassName="gap-1.5"
       />
 
       {/* Mobile Image */}
-      <div className="relative w-full h-[320px] sm:h-[400px] lg:hidden">
+      <div className="relative w-full h-[260px] min-[480px]:h-[320px] sm:h-[400px] lg:hidden">
         <img
           src={data.image}
           alt="Students studying together in a classroom"
@@ -162,13 +160,13 @@ const HeroSection = ({ data }) => {
         <FloatingCard
           card={data.floatingCard}
           offsetY={15}
-          className="absolute bottom-3 right-3 z-20 gap-2.5 px-3 py-2.5 w-[235px] max-w-[calc(100%-24px)]"
+          className="absolute bottom-3 right-3 z-20 gap-2.5 px-3 py-2.5 w-[245px] max-w-[calc(100%-24px)]"
           iconBox="w-10 h-10 shrink-0"
           iconSize={22}
           textClassName="min-w-0"
-          subtitleClassName="text-[10px] leading-4"
+          subtitleClassName="text-xs leading-4"
           titleClassName="text-sm mt-0.5 leading-5"
-          examsClassName="text-[9px] mt-0.5"
+          examsClassName="text-[11px] mt-0.5"
         />
       </div>
 
