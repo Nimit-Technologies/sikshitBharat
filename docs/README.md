@@ -2,11 +2,11 @@
 
 | Doc                                                                        | Source                                                                                                                              |
 | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| [er-diagram.md](er-diagram.md) – data model (38 entities)                  | [Eraser ER diagram](https://app.eraser.io/workspace/OBwSBY43iKPaWZpmSn0O)                                                           |
-| [student-flow.md](student-flow.md) – student module flow (v4)              | [Eraser flow diagram](https://app.eraser.io/workspace/QGv6GEMqPMMxkEMreV00)                                                         |
-| [student-screens.md](student-screens.md) – 28 screens and field rules (v3) | [Screen canvas](https://claude.ai/artifact/1Y3B7Js2Bur2gnTeWquJsF), [Field list](https://claude.ai/artifact/A9wKjHU4WLM26KVgXMBSv4) |
+| [er-diagram.md](er-diagram.md) – data model (34 entities)                  | [Eraser ER diagram](https://app.eraser.io/workspace/OBwSBY43iKPaWZpmSn0O)                                                           |
+| [student-flow.md](student-flow.md) – student module flow (v4.1)            | [Eraser flow diagram](https://app.eraser.io/workspace/QGv6GEMqPMMxkEMreV00)                                                         |
+| [student-screens.md](student-screens.md) – 29 screens and field rules (v3) | [Screen canvas](https://claude.ai/artifact/1Y3B7Js2Bur2gnTeWquJsF), [Field list](https://claude.ai/artifact/A9wKjHU4WLM26KVgXMBSv4) |
 
-Last cross-checked: 21 Dec 2026 (all four sources read in full).
+Last cross-checked: 21 Dec 2026 (all four sources read in full). On 29 Dec 2026 all four sources and these docs were updated for decisions 5–8.
 
 ## Decisions
 
@@ -14,6 +14,10 @@ Last cross-checked: 21 Dec 2026 (all four sources read in full).
 2. **Leaderboard / share card:** out of current scope.
 3. **Institutes:** managed only by admin. No institute login, no `INSTITUTE` role, no `InstituteUser` table.
 4. **Eligibility answers** are saved only after sign-up. The public check stores nothing (`EligibilityCheck.userId` required, no expiry).
+5. **Guardian consent** is by OTP only; the signed paper form was dropped (29 Dec 2026).
+6. **Waitlist** needs sign-in (29 Dec 2026).
+7. **Signed-in students** land on `/student/home` and never see the sign-up pages. The homepage `/` stays open to everyone (29 Dec 2026).
+8. **Website header and footer** are hidden inside the application and the dashboard, which link back to the website themselves (29 Dec 2026).
 
 The Prisma schema is in [server/src/prisma/schema/](../server/src/prisma/schema/), one file per area.
 

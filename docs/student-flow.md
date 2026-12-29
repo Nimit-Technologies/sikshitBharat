@@ -2,13 +2,13 @@
 
 **Diagram (Eraser):** <https://app.eraser.io/workspace/QGv6GEMqPMMxkEMreV00?diagram=R-KwbFrvwi2h-elBq3ye&layout=canvas>
 
-Version: v4 (21 Dec 2026). Related: [er-diagram.md](er-diagram.md) (data model), [student-screens.md](student-screens.md) (screens and field rules), [README.md](README.md) (open issues).
+Version: v4.1 (29 Dec 2026). Related: [er-diagram.md](er-diagram.md) (data model), [student-screens.md](student-screens.md) (screens and field rules), [README.md](README.md) (open issues).
 
-## Changes in v4
+## Changes in v4 and v4.1
 
 - Added the **thank-you step**: the admin sets the message, the student clicks Send on the Funding screen, and the donor is notified.
 - Added **draft expiry**: after 30 days without submitting, the application status becomes EXPIRED and the student starts a new draft.
-- Added the **paper form fallback** to the guardian OTP path (before, only the shared-phone path had it). The verifier confirms shared-phone and paper-form consent.
+- Guardian consent is by OTP only; the **paper form was dropped** on 29 Dec 2026. The verifier confirms shared-phone consent.
 - Added a **drop before enrolling** path (Funded → Dropped) and a **Funds released** step. Unpaid money returns to the pool (Allocation status RELEASED).
 
 ## Part 1: Eligibility and sign-up
@@ -22,6 +22,15 @@ Version: v4 (21 Dec 2026). Related: [er-diagram.md](er-diagram.md) (data model),
    - Yes: Google sign-up (the only method), then OTP mobile verification.
    - No: request the institute or join the waitlist. The student signs up first. A student who chose the waitlist ends here until an institute is added (notified by SMS and email).
 
+### Where students land
+
+| Who                                       | Goes to                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| New student, mobile verified              | My application, or the waitlist if they chose it                    |
+| Returning student                         | Home, or the waitlist if this browser tab still knows they chose it |
+| Signed-in student opening a sign-up page  | Home                                                                |
+| Signed-out visitor opening a private page | Sign in                                                             |
+
 ## Part 1, Step 1: Guardian and consent
 
 - A draft starts and lasts **30 days** (SMS reminder 3 days before). If it expires, status becomes EXPIRED; it cannot be reopened, and the student starts a new draft with fresh consent.
@@ -29,10 +38,11 @@ Version: v4 (21 Dec 2026). Related: [er-diagram.md](er-diagram.md) (data model),
 - **18 or older?**
   - Yes: self-consent (checkbox plus photo choice).
   - No: is the guardian mobile the same as the student's?
-    - Different: guardian OTP plus photo choice. If OTP is not possible: paper form.
-    - Same: the guardian types their name, makes a declaration and does an OTP. If OTP is not possible: paper form.
-- The paper form is download, sign, upload.
+    - Different: guardian OTP plus photo choice.
+    - Same: the guardian types their name, makes a declaration and does an OTP.
+- The photo choice has no default and no consent box is pre-ticked.
 - All paths end at **Consent done**, which opens steps 2–7.
+- Until then steps 2–7 are locked, from the step list, the dashboard links and the address bar. Every step also needs the eligibility answers and a verified mobile; a student without them is asked for those first.
 
 ## Part 2: Steps 2–7
 
@@ -50,7 +60,7 @@ Version: v4 (21 Dec 2026). Related: [er-diagram.md](er-diagram.md) (data model),
 
 ## Part 2: Verification
 
-The verifier calls the student and guardian, and confirms shared-phone or paper-form consent. Outcomes:
+The verifier calls the student and guardian, and confirms shared-phone consent. Outcomes:
 
 - **More info:** the student fixes only the listed items and resubmits.
 - **Reject:** a reason is given, and the student can apply next year.
@@ -76,6 +86,14 @@ The verifier calls the student and guardian, and confirms shared-phone or paper-
   - No: next monthly update.
   - Yes: **final outcome** (entered once), then **Completed**.
 
+## Not built yet
+
+The client screens work without the API for now:
+
+- Drafts are kept in the browser tab only. Closing the tab or logging out clears them; the 30-day draft, its expiry and the SMS reminder need the API.
+- Any 6-digit OTP is accepted, for the student and the guardian.
+- Institutes and the dashboard figures are sample data.
+
 ## Not yet in the flow
 
 These come from the screens but have no path in the diagram yet. Details in [README.md](README.md#open-issues).
@@ -86,18 +104,18 @@ These come from the screens but have no path in the diagram yet. Details in [REA
 
 ## Flow to data model
 
-| Flow stage              | Entities                                                                      |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| Eligibility questions   | EligibilityCheck, EligibilitySetting                                          |
-| Waitlist                | InstituteWaitlist                                                             |
-| Consent paths           | Consent (SELF, GUARDIAN, GUARDIAN_SHARED_PHONE; OTP, declaration, paper form) |
-| Steps 2–7               | StudentProfile, Guardian, Education, Application, FeeComponent, Document      |
-| Request institute       | InstituteRequest                                                              |
-| Verification            | VerificationAssignment, InfoRequest, ApplicationStatusHistory                 |
-| Funding and payout      | Allocation, Payout, LedgerEntry                                               |
-| Thank you               | ThankYouNote, Outbox                                                          |
-| Change exam             | ExamSwitchRequest                                                             |
-| Monthly update          | ProgressEntry                                                                 |
-| Final outcome           | FinalOutcome                                                                  |
-| Funds released          | Allocation (RELEASED), LedgerEntry                                            |
-| Draft expiry, reminders | Application (EXPIRED), Outbox                                                 |
+| Flow stage              | Entities                                                                 |
+| ----------------------- | ------------------------------------------------------------------------ |
+| Eligibility questions   | EligibilityCheck, EligibilitySetting                                     |
+| Waitlist                | InstituteWaitlist                                                        |
+| Consent paths           | Consent (SELF, GUARDIAN, GUARDIAN_SHARED_PHONE; OTP, declaration)        |
+| Steps 2–7               | StudentProfile, Guardian, Education, Application, FeeComponent, Document |
+| Request institute       | InstituteRequest                                                         |
+| Verification            | VerificationAssignment, InfoRequest, ApplicationStatusHistory            |
+| Funding and payout      | Allocation, Payout, LedgerEntry                                          |
+| Thank you               | ThankYouNote, Outbox                                                     |
+| Change exam             | ExamSwitchRequest                                                        |
+| Monthly update          | ProgressEntry                                                            |
+| Final outcome           | FinalOutcome                                                             |
+| Funds released          | Allocation (RELEASED), LedgerEntry                                       |
+| Draft expiry, reminders | Application (EXPIRED), Outbox                                            |

@@ -2,9 +2,9 @@
 
 **Diagram (Eraser):** <https://app.eraser.io/workspace/OBwSBY43iKPaWZpmSn0O?diagram=m9yjqLOg86tMOqdyWwTl&layout=canvas>
 
-Version: student screens v3 (21 Dec 2026). 34 entities in seven groups.
+Version: student screens v3, paper form removed (29 Dec 2026). 34 entities in seven groups.
 
-**Prisma schema:** [server/src/prisma/schema/](../server/src/prisma/schema/), one file per area. The Eraser diagram matches it (updated 21 Dec 2026); section 9 records what changed from the original design.
+**Prisma schema:** [server/src/prisma/schema/](../server/src/prisma/schema/), one file per area. The Eraser diagram matches it (updated 29 Dec 2026); section 9 records what changed from the original design.
 
 Related: [student-flow.md](student-flow.md) (flow), [student-screens.md](student-screens.md) (screens and field rules), [README.md](README.md) (open issues).
 
@@ -35,7 +35,7 @@ Related: [student-flow.md](student-flow.md) (flow), [student-screens.md](student
   - Per-year snapshots: student type, drop years, income band.
   - Links to `EligibilityCheck` and the chosen `Batch`.
   - `applicationNo` (e.g. SB-2026-00142) is display only.
-- **Consent** (1:1) – types SELF (18+), GUARDIAN, GUARDIAN_SHARED_PHONE; methods OTP, shared-phone declaration, paper form. The paper form is a fallback on both under-18 screens. `verifierConfirmedAt` is required for shared phone or paper form.
+- **Consent** (1:1) – types SELF (18+), GUARDIAN, GUARDIAN_SHARED_PHONE; methods OTP and shared-phone declaration. `verifierConfirmedAt` is required for shared phone.
 - **Education** (1:1) – school, Class 10 details, Class 12 details (droppers). Own school Address.
 - **FeeComponent** – many per application. `kind` COST or DEDUCTION. Course fee is copied from Batch (read-only). Optional proof Document.
 - **Document** – uploads and DigiLocker files. `sha256` (indexed), income proof fields, `issueDate` must be after the admin cut-off.
@@ -94,22 +94,23 @@ Gaps found against the screens are listed in [README.md](README.md#open-issues).
 
 What the schema changed from the first version of the diagram. The Eraser diagram now shows the schema version.
 
-| Where                        | Now                                                                                         | Originally                                       | Why                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
-| `User.role`                  | DONOR / STUDENT / VERIFIER / ADMIN                                                          | not listed                                       | No institute login (decision 3); verifiers need a role.          |
-| `EligibilityCheck`           | `userId` required, no `expiresAt`                                                           | `userId` null until sign-up, expires in 24 hours | Nothing is saved before sign-up, matching the screen text.       |
-| `User.email`                 | optional                                                                                    | required                                         | The Clerk webhook can send it empty.                             |
-| `User.name`                  | present                                                                                     | not listed                                       | Copied from Clerk.                                               |
-| `InstituteBankAccount`       | adds `accountHolderName`, `accountNumber`                                                   | `ifsc` only                                      | Payouts need the account number.                                 |
-| `Donation.razorpayPaymentId` | unique, optional                                                                            | unique                                           | The row exists before payment.                                   |
-| `InstituteWaitlist`          | unique per user + exam + state                                                              | no rule                                          | Prevents duplicate waitlist entries.                             |
-| Links to `User`              | uploader, verifier, decider, creator, changer                                               | fields only, no lines                            | So each "who did it" field has a real foreign key.               |
-| Step fields                  | mostly optional                                                                             | not marked                                       | Filled step by step; the API enforces them.                      |
-| `Donation.razorpayOrderId`   | required, unique                                                                            | not listed                                       | Idempotency key: a webhook retry can't create a second donation. |
-| `Payout`                     | `instalmentId` required; `installmentNo` removed; adds `idempotencyKey`, `providerPayoutId` | `installmentNo` and `instalmentId`               | One source of truth per instalment; retries can't pay twice.     |
-| `Payout` → bank account      | compound key (`bankAccountId`, `instituteId`)                                               | `bankAccountId` only                             | Money can't go to another institute's account.                   |
-| `LedgerEntry.account`        | enum                                                                                        | string                                           | Prevents typos in account names.                                 |
-| `Application.version`        | added                                                                                       | not listed                                       | Optimistic lock for concurrent edits.                            |
+| Where                        | Now                                                                                         | Originally                                                        | Why                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `User.role`                  | DONOR / STUDENT / VERIFIER / ADMIN                                                          | not listed                                                        | No institute login (decision 3); verifiers need a role.                                          |
+| `EligibilityCheck`           | `userId` required, no `expiresAt`                                                           | `userId` null until sign-up, expires in 24 hours                  | Nothing is saved before sign-up, matching the screen text.                                       |
+| `User.email`                 | optional                                                                                    | required                                                          | The Clerk webhook can send it empty.                                                             |
+| `User.name`                  | present                                                                                     | not listed                                                        | Copied from Clerk.                                                                               |
+| `InstituteBankAccount`       | adds `accountHolderName`, `accountNumber`                                                   | `ifsc` only                                                       | Payouts need the account number.                                                                 |
+| `Donation.razorpayPaymentId` | unique, optional                                                                            | unique                                                            | The row exists before payment.                                                                   |
+| `InstituteWaitlist`          | unique per user + exam + state                                                              | no rule                                                           | Prevents duplicate waitlist entries.                                                             |
+| Links to `User`              | uploader, verifier, decider, creator, changer                                               | fields only, no lines                                             | So each "who did it" field has a real foreign key.                                               |
+| Step fields                  | mostly optional                                                                             | not marked                                                        | Filled step by step; the API enforces them.                                                      |
+| `Donation.razorpayOrderId`   | required, unique                                                                            | not listed                                                        | Idempotency key: a webhook retry can't create a second donation.                                 |
+| `Payout`                     | `instalmentId` required; `installmentNo` removed; adds `idempotencyKey`, `providerPayoutId` | `installmentNo` and `instalmentId`                                | One source of truth per instalment; retries can't pay twice.                                     |
+| `Payout` → bank account      | compound key (`bankAccountId`, `instituteId`)                                               | `bankAccountId` only                                              | Money can't go to another institute's account.                                                   |
+| `LedgerEntry.account`        | enum                                                                                        | string                                                            | Prevents typos in account names.                                                                 |
+| `Consent`                    | OTP or shared-phone declaration                                                             | also `PAPER_FORM`, `formDocumentId` and a `CONSENT_FORM` document | Paper consent was dropped on 29 Dec 2026 (migration `20261229090000_remove_paper_form_consent`). |
+| `Application.version`        | added                                                                                       | not listed                                                        | Optimistic lock for concurrent edits.                                                            |
 
 Rules held in the database (CHECKs and triggers added by hand to the migration SQL; Prisma can't show them):
 
@@ -119,7 +120,6 @@ Rules held in the database (CHECKs and triggers added by hand to the migration S
 - Row shape:
   - a FeeComponent COST has a `component` and a DEDUCTION has a `deductionType`
   - a shared-phone consent has the typed name and the declaration time
-  - a paper-form consent has the form document
   - a Document has exactly one owner (an application or an institute)
 - Ledger: each `txnId` sums to zero at commit, and UPDATE/DELETE are blocked.
 
