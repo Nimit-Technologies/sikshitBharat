@@ -97,6 +97,7 @@ ESLint and Prettier run automatically on staged files before each commit. You ca
 npm run lint        # report problems
 npm run lint:fix    # fix what can be fixed
 npm run format      # format every file
+npm test            # run inside client/ or server/
 ```
 
 Install the ESLint and Prettier extensions in your editor and turn on format-on-save.
