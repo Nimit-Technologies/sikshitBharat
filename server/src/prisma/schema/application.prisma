@@ -21,7 +21,6 @@ enum ConsentType {
 enum ConsentMethod {
   OTP
   SHARED_PHONE_DECLARATION
-  PAPER_FORM
 }
 
 enum SchoolBoard {
