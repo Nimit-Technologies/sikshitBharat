@@ -24,7 +24,7 @@ const PillGroup = ({ label, options, value, onChange, hint, multiple = false }) 
             type="button"
             aria-pressed={isSelected(option)}
             onClick={() => handleSelect(option)}
-            className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-student-blue ${
+            className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-student-blue desktop:min-h-0 ${
               isSelected(option)
                 ? 'border-student-blue bg-student-tint-soft font-semibold text-student-navy'
                 : 'border-student-border bg-white text-student-label hover:border-student-blue'

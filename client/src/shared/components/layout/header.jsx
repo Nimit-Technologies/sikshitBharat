@@ -29,9 +29,7 @@ const Header = ({ data }) => {
       <Container>
         {/* Header Main */}
         <div
-          className={`flex items-center justify-between transition-all duration-300 ${
-            isMenuOpen ? 'h-[96px]' : 'h-[68px] lg:h-[108px]'
-          }`}
+          className={`flex items-center justify-between transition-all duration-300 ${'h-[68px] lg:h-[108px]'}`}
         >
           {/* Logo */}
           <Link to="/" onClick={closeMenu} className="flex shrink-0 items-center gap-3">
@@ -44,7 +42,9 @@ const Header = ({ data }) => {
                 {data.logo.title}
               </div>
 
-              <p className="mt-1 font-sans text-[8px] text-muted-ink lg:text-[9px]">{data.logo.tagline}</p>
+              <p className="mt-1 hidden font-sans text-[11px] text-muted-ink min-[540px]:block lg:text-[9px]">
+                {data.logo.tagline}
+              </p>
             </div>
           </Link>
 
@@ -91,7 +91,7 @@ const Header = ({ data }) => {
             <div className="ml-auto mr-3 hidden items-center gap-3 min-[540px]:flex lg:hidden">
               <Link
                 to={action.href}
-                className="flex h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-[7px] bg-forest px-3 font-sans text-[12px] text-white sm:px-4 sm:text-[13px]"
+                className="flex h-[42px] items-center justify-center gap-2 whitespace-nowrap rounded-[7px] bg-forest px-3 font-sans text-[13px] text-white sm:px-4"
               >
                 {action.label}
                 <ArrowUpRight size={16} />
@@ -114,7 +114,7 @@ const Header = ({ data }) => {
           <button
             type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="shrink-0 p-2 text-ink lg:hidden"
+            className="-mr-2.5 flex size-11 shrink-0 cursor-pointer items-center justify-center text-ink lg:hidden"
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMenuOpen}
           >
@@ -132,7 +132,7 @@ const Header = ({ data }) => {
               transition={{ duration: 0.3, ease: 'easeInOut' }}
               className="overflow-hidden lg:hidden"
             >
-              <div className="border-t border-line pb-7 pt-5">
+              <div className="max-h-[calc(100dvh-69px)] overflow-y-auto border-t border-line pb-7 pt-3">
                 {/* Navigation Grid */}
                 <nav className="grid grid-cols-2 gap-x-5 gap-y-1">
                   {data.navigation.map((item) => (
@@ -140,7 +140,7 @@ const Header = ({ data }) => {
                       key={item.label}
                       to={item.href}
                       onClick={closeMenu}
-                      className={`flex min-h-[56px] items-center px-2 font-sans text-[15px] transition-colors sm:text-[16px] ${
+                      className={`flex min-h-[48px] items-center px-2 font-sans text-[15px] transition-colors sm:text-[16px] ${
                         activeHref === item.href ? 'font-semibold text-forest' : 'text-ink hover:text-forest'
                       }`}
                     >
@@ -155,7 +155,7 @@ const Header = ({ data }) => {
                     <Link
                       to={action.href}
                       onClick={closeMenu}
-                      className="flex h-[45px] items-center justify-center gap-2 rounded-[8px] bg-forest font-sans text-[14px] text-white transition-colors hover:bg-forest-dark"
+                      className="flex h-12 items-center justify-center gap-2 rounded-[8px] bg-forest font-sans text-[14px] text-white transition-colors hover:bg-forest-dark"
                     >
                       {action.label}
                       <ArrowUpRight size={18} />

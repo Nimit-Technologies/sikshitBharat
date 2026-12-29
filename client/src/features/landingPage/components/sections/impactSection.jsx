@@ -13,9 +13,7 @@ const ImpactSection = ({ data }) => {
           {/* Left Content */}
           <motion.div {...reveal({ y: 25 }, { duration: 0.7 })} className="w-full order-1 md:order-1">
             {/* Eyebrow */}
-            <Eyebrow className="mb-4 md:mb-4 lg:mb-6" textClassName="md:text-[9px] lg:text-[11px]">
-              {data.eyebrow}
-            </Eyebrow>
+            <Eyebrow className="mb-4 md:mb-4 lg:mb-6">{data.eyebrow}</Eyebrow>
 
             {/* Heading */}
             <h2 className="font-display text-3xl leading-[1.12] text-forest sm:text-4xl md:text-[34px] lg:text-[48px] xl:text-[52px]">
@@ -23,7 +21,7 @@ const ImpactSection = ({ data }) => {
             </h2>
 
             {/* Description */}
-            <p className="mt-5 max-w-[680px] text-sm leading-7 text-muted-ink md:mt-4 md:text-xs md:leading-6 lg:mt-8 lg:text-[17px] lg:leading-8">
+            <p className="mt-5 max-w-[680px] text-sm leading-7 text-muted-ink md:mt-4 md:leading-6 lg:mt-8 lg:text-[17px] lg:leading-8">
               {data.description}
             </p>
 
@@ -35,7 +33,7 @@ const ImpactSection = ({ data }) => {
             </div>
 
             {/* Supporting Text */}
-            <p className="mt-5 text-xs leading-6 text-muted-ink md:mt-4 md:text-[10px] md:leading-5 lg:mt-7 lg:text-[15px] lg:leading-7">
+            <p className="mt-5 text-[13px] leading-6 text-muted-ink md:mt-4 lg:mt-7 lg:text-[15px] lg:leading-7">
               {data.supportingText}
             </p>
 
@@ -43,7 +41,7 @@ const ImpactSection = ({ data }) => {
             {data.button && (
               <Link
                 to={data.button.href}
-                className="mt-5 inline-flex items-center gap-2 rounded-lg border border-line bg-ivory px-4 py-2.5 text-xs font-medium text-ink shadow-sm transition-all duration-300 hover:bg-sage md:mt-4 md:gap-2 md:px-3 md:py-2 md:text-[10px] lg:mt-7 lg:gap-3 lg:px-5 lg:py-3 lg:text-base"
+                className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-ivory px-4 py-2.5 text-[13px] font-medium text-ink shadow-sm transition-all duration-300 hover:bg-sage md:mt-4 lg:mt-7 lg:gap-3 lg:px-5 lg:py-3 lg:text-base"
               >
                 {data.button.label}
 
@@ -85,7 +83,7 @@ const ImpactSection = ({ data }) => {
                       {data.imageCard.title}
                     </h3>
 
-                    <p className="mt-1 text-[9px] leading-4 text-muted-ink sm:text-xs sm:leading-5 md:text-[9px] lg:text-[13px]">
+                    <p className="mt-1 text-xs leading-4 text-muted-ink sm:leading-5 lg:text-[13px]">
                       {data.imageCard.description}
                     </p>
                   </div>

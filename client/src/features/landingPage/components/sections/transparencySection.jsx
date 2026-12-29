@@ -6,7 +6,7 @@ import { reveal } from '@/shared/lib/motion'
 
 const TransparencySection = ({ data }) => {
   return (
-    <section id={data.id} className="w-full bg-mist py-16 sm:py-20 lg:py-24 overflow-hidden">
+    <section id={data.id} className="w-full bg-mist py-12 sm:py-20 lg:py-24 overflow-hidden">
       <Container>
         <div className="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-16 xl:gap-20">
           {/* Left Content */}
@@ -17,12 +17,12 @@ const TransparencySection = ({ data }) => {
             </Eyebrow>
 
             {/* Heading */}
-            <h2 className="font-display text-4xl sm:text-5xl lg:text-[48px] xl:text-[52px] leading-[1.2] text-forest">
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[48px] xl:text-[52px] leading-[1.2] text-forest">
               {data.title}
             </h2>
 
             {/* Description */}
-            <p className="mt-7 max-w-[650px] text-base sm:text-[17px] leading-8 text-muted-ink">
+            <p className="mt-5 sm:mt-7 max-w-[650px] text-sm sm:text-[17px] leading-7 sm:leading-8 text-muted-ink">
               {data.description}
             </p>
 

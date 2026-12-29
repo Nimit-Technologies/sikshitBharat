@@ -194,7 +194,7 @@ const Consent = () => {
           <div className="flex flex-col gap-2">
             <OtpInput label={`OTP sent to ${otpRecipient}`} value={otp} onChange={setOtp} />
             {!isSharedPhone && (
-              <div className="flex items-center justify-between gap-3 text-[13px] text-student-muted">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 text-[13px] text-student-muted">
                 <span>We also sent your guardian this consent text by SMS.</span>
                 <Button variant="link" className="font-normal" onClick={() => setOtp('')}>
                   Resend OTP

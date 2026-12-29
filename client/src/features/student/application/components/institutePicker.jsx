@@ -47,13 +47,13 @@ const InstitutePicker = ({ exam, state, courseId, batch, onCourseChange, onBatch
             {institute.batches.map(({ label, seats }) => (
               <label
                 key={label}
-                className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-3.5 py-3 text-sm ${
+                className={`flex cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-lg border px-3.5 py-3 text-sm ${
                   batch === label
                     ? 'border-student-blue bg-student-tint-soft'
                     : 'border-student-line bg-white'
                 }`}
               >
-                <span className="flex items-center gap-2.5">
+                <span className="flex w-full items-center gap-2.5 sm:w-auto">
                   <input
                     type="radio"
                     name="batch"
@@ -65,7 +65,9 @@ const InstitutePicker = ({ exam, state, courseId, batch, onCourseChange, onBatch
                   />
                   {label}
                 </span>
-                <Badge tone="info">{seats}</Badge>
+                <span className="ml-8 sm:ml-0">
+                  <Badge tone="info">{seats}</Badge>
+                </span>
               </label>
             ))}
           </fieldset>
@@ -78,7 +80,7 @@ const InstitutePicker = ({ exam, state, courseId, batch, onCourseChange, onBatch
 
       <p className="text-sm leading-normal text-student-muted">
         Can’t find your institute?{' '}
-        <Button to="/student/request-institute" variant="link" className="text-sm font-normal">
+        <Button to="/student/request-institute" variant="link" className="min-h-0 text-sm font-normal">
           Request it
         </Button>
       </p>

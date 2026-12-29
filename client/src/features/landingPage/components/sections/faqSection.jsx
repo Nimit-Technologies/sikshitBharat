@@ -49,7 +49,7 @@ const FaqSection = ({ data }) => {
                     aria-expanded={isOpen}
                     className="w-full flex items-center justify-between gap-5 py-4 md:py-4 text-left"
                   >
-                    <span className="font-display text-sm sm:text-[15px] md:text-sm lg:text-[15px] font-bold leading-5 text-forest">
+                    <span className="font-display text-[15px] font-bold leading-5 text-forest">
                       {item.question}
                     </span>
 
@@ -75,9 +75,7 @@ const FaqSection = ({ data }) => {
                         }}
                         className="overflow-hidden"
                       >
-                        <p className="pb-4 text-xs sm:text-[13px] md:text-xs lg:text-[13px] leading-5 sm:leading-6 text-muted-ink">
-                          {item.answer}
-                        </p>
+                        <p className="pb-4 text-sm lg:text-[13px] leading-6 text-muted-ink">{item.answer}</p>
                       </motion.div>
                     )}
                   </AnimatePresence>

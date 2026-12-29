@@ -18,7 +18,7 @@ const PurposeSection = ({ data }) => {
             <img
               src={data.image}
               alt={data.imageAlt}
-              className="h-[320px] w-full rounded-xl object-cover sm:h-[400px] md:h-[350px] lg:h-[540px]"
+              className="h-[260px] w-full min-[480px]:h-[320px] rounded-xl object-cover sm:h-[400px] md:h-[350px] lg:h-[540px]"
             />
 
             {/* Floating Info Card */}
@@ -34,7 +34,7 @@ const PurposeSection = ({ data }) => {
                   {data.imageCard.title}
                 </h3>
 
-                <p className="mt-1 text-[10px] text-muted-ink sm:text-xs">{data.imageCard.description}</p>
+                <p className="mt-1 text-xs text-muted-ink">{data.imageCard.description}</p>
               </div>
             </div>
           </motion.div>
@@ -42,9 +42,7 @@ const PurposeSection = ({ data }) => {
           {/* Right Content */}
           <motion.div {...reveal({ x: 30 }, { duration: 0.7 })} className="w-full">
             {/* Eyebrow */}
-            <Eyebrow className="mb-4 md:mb-4 lg:mb-6" textClassName="md:text-[9px] lg:text-[11px]">
-              {data.eyebrow}
-            </Eyebrow>
+            <Eyebrow className="mb-4 md:mb-4 lg:mb-6">{data.eyebrow}</Eyebrow>
 
             {/* Heading */}
             <h2 className="font-display text-3xl leading-[1.12] text-forest sm:text-4xl md:text-[34px] lg:text-[48px]">
@@ -52,7 +50,7 @@ const PurposeSection = ({ data }) => {
             </h2>
 
             {/* Description */}
-            <p className="mt-4 text-sm leading-7 text-muted-ink md:mt-4 md:text-xs md:leading-6 lg:mt-6 lg:text-[17px] lg:leading-8">
+            <p className="mt-4 text-sm leading-7 text-muted-ink md:mt-4 md:leading-6 lg:mt-6 lg:text-[17px] lg:leading-8">
               {data.description}
             </p>
 
@@ -62,7 +60,7 @@ const PurposeSection = ({ data }) => {
                 <div key={item.title}>
                   <h3 className="font-display text-xl text-forest md:text-lg lg:text-[23px]">{item.title}</h3>
 
-                  <p className="mt-2 text-sm leading-5 text-muted-ink md:mt-2 md:text-[11px] lg:mt-3 lg:text-sm">
+                  <p className="mt-2 text-sm leading-5 text-muted-ink md:mt-2 md:text-[13px] lg:mt-3 lg:text-sm">
                     {item.description}
                   </p>
                 </div>
@@ -73,14 +71,14 @@ const PurposeSection = ({ data }) => {
             <div className="mt-6 flex items-center gap-2 text-forest md:mt-5 lg:mt-8 lg:gap-3">
               <CircleCheck size={18} strokeWidth={1.8} className="shrink-0" />
 
-              <p className="text-xs font-semibold leading-5 md:text-[10px] lg:text-sm">{data.highlight}</p>
+              <p className="text-[13px] font-semibold leading-5 lg:text-sm">{data.highlight}</p>
             </div>
 
             {/* Button */}
             {data.button && (
               <Link
                 to={data.button.href}
-                className="mt-6 inline-flex items-center gap-3 rounded-lg border border-line bg-ivory px-4 py-2.5 text-xs font-medium text-ink shadow-sm transition-all duration-300 hover:bg-white hover:shadow-md md:mt-5 md:px-4 md:py-2.5 md:text-xs lg:mt-7 lg:px-5 lg:py-3 lg:text-sm"
+                className="mt-6 inline-flex min-h-11 items-center gap-3 rounded-lg border border-line bg-ivory px-4 py-2.5 text-[13px] font-medium text-ink shadow-sm transition-all duration-300 hover:bg-white hover:shadow-md md:mt-5 lg:mt-7 lg:px-5 lg:py-3 lg:text-sm"
               >
                 {data.button.label}
 

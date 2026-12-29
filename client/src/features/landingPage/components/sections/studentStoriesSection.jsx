@@ -7,7 +7,7 @@ import { reveal } from '@/shared/lib/motion'
 
 const StudentStoriesSection = ({ data }) => {
   return (
-    <section id={data.id} className="w-full bg-white py-16 sm:py-20 lg:py-24 overflow-hidden">
+    <section id={data.id} className="w-full bg-white py-12 sm:py-20 lg:py-24 overflow-hidden">
       <Container>
         {/* Section Header */}
         <motion.div

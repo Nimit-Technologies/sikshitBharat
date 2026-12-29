@@ -8,9 +8,9 @@ const layouts = {
   box: 'flex-col gap-1 rounded-[10px] border border-dashed border-gray-400 bg-[#fafafa] p-[18px] text-center',
   // Bordered button
   button:
-    'rounded-lg border border-blue-200 bg-white px-3.5 py-2.5 text-center text-sm font-semibold text-student-blue',
+    'min-h-11 rounded-lg border border-blue-200 bg-white px-3.5 py-2.5 text-center text-sm font-semibold text-student-blue desktop:min-h-0',
   // Inline link
-  link: 'text-[13px] font-semibold text-student-blue underline',
+  link: 'min-h-11 text-[13px] font-semibold text-student-blue underline desktop:min-h-0',
 }
 
 // File picker for PDF, JPG and PNG files up to 5 MB. Calls onSelect with the chosen File.

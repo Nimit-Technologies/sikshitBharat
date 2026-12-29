@@ -15,7 +15,7 @@ const TestimonialSection = ({ data }) => {
           >
             <span className="w-[29px] h-px bg-gold" />
 
-            <span className="font-sans text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[2px] text-forest">
+            <span className="font-sans text-[11px] font-extrabold uppercase tracking-[2px] text-forest">
               {data.eyebrow}
             </span>
 
@@ -31,12 +31,12 @@ const TestimonialSection = ({ data }) => {
         </div>
 
         {/* Testimonial Cards */}
-        <div className="grid grid-cols-1 min-[540px]:grid-cols-3 gap-3 md:gap-5 lg:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-5 lg:gap-6">
           {data.testimonials.map((item, index) => (
             <motion.article
               key={item.id}
               {...reveal({ y: 25 }, { duration: 0.5, delay: index * 0.12 })}
-              className="bg-white border border-line rounded-[12px] p-4 md:p-5 lg:p-[35px] min-h-[260px] sm:min-h-[280px] lg:min-h-[300px] flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(38,72,60,0.08)]"
+              className="bg-white border border-line rounded-[12px] p-5 lg:p-[35px] md:min-h-[280px] lg:min-h-[300px] flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(38,72,60,0.08)]"
             >
               {/* Quote Icon */}
               <Quote size={26} strokeWidth={1.5} className="text-gold mb-5 lg:mb-7 rotate-180 shrink-0" />
@@ -46,7 +46,7 @@ const TestimonialSection = ({ data }) => {
                 {item.title}
               </h3>
 
-              <p className="font-sans text-[11px] md:text-[12px] lg:text-[14px] text-muted-ink leading-[1.6]">
+              <p className="font-sans text-sm md:text-[13px] lg:text-[14px] text-muted-ink leading-[1.6]">
                 {item.description}
               </p>
 
@@ -54,9 +54,7 @@ const TestimonialSection = ({ data }) => {
               <div className="mt-auto pt-5">
                 <div className="w-full h-px bg-line mb-4 lg:mb-5" />
 
-                <p className="font-sans text-[10px] md:text-[11px] lg:text-[12px] font-semibold text-muted-ink">
-                  {item.category}
-                </p>
+                <p className="font-sans text-xs font-semibold text-muted-ink">{item.category}</p>
               </div>
             </motion.article>
           ))}

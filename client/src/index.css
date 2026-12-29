@@ -13,6 +13,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* A large screen used with a mouse. Touch screens keep the bigger text and tap areas. */
+@custom-variant desktop (@media (width >= 64rem) and (pointer: fine));
+
 @theme inline {
   /* Fonts */
   --font-sans: 'Manrope Variable', sans-serif;

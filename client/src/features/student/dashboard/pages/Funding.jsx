@@ -24,11 +24,11 @@ const Funding = () => {
       actions={<Button to="/student/home">Back to home</Button>}
     >
       <Panel>
-        <dl className="grid grid-cols-3 gap-3">
+        <dl className="grid grid-cols-3 gap-2 sm:gap-3">
           {totals.map(({ label, amount }) => (
-            <div key={label} className="flex flex-col-reverse items-center gap-0.5 text-center">
+            <div key={label} className="flex flex-col-reverse items-center justify-end gap-0.5 text-center">
               <dt className="text-[13px] text-student-muted">{label}</dt>
-              <dd className="text-lg font-bold sm:text-xl">{formatRupees(amount)}</dd>
+              <dd className="text-[15px] font-bold min-[360px]:text-lg sm:text-xl">{formatRupees(amount)}</dd>
             </div>
           ))}
         </dl>
@@ -68,7 +68,10 @@ const Funding = () => {
                 The message is set by Sikshit Bharat and cannot be edited.
               </span>
               {/* TODO: send the note through the API. */}
-              <Button className="px-[18px] py-2.5 text-sm" onClick={() => setIsSent(true)}>
+              <Button
+                className="min-h-11 w-full px-[18px] py-2.5 text-sm sm:w-auto desktop:min-h-0"
+                onClick={() => setIsSent(true)}
+              >
                 Send thank you
               </Button>
             </div>

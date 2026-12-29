@@ -11,15 +11,16 @@ const journey = [
 
 const widths = { md: 'max-w-[620px]', waitlist: 'max-w-[640px]', lg: 'max-w-[680px]' }
 
-// Navy introduction panel beside the eligibility and sign-up screens.
+// Navy introduction panel beside the eligibility and sign-up screens. On phones it is one line, because
+// the website header above it already shows the name.
 const AuthLayout = ({ width = 'lg' }) => (
   <div className="student-screen flex min-h-screen flex-col bg-student-bg font-student text-student-ink lg:flex-row">
-    <aside className="flex shrink-0 flex-col gap-5 bg-student-navy px-5 py-5 text-white sm:px-8 lg:w-[440px] lg:px-11 lg:py-14">
-      <Link to="/" className="font-student-display text-xl font-bold">
+    <aside className="flex shrink-0 flex-col gap-5 bg-student-navy px-4 py-4 text-white sm:px-8 lg:w-[440px] lg:px-11 lg:py-14">
+      <Link to="/" className="hidden font-student-display text-xl font-bold lg:block">
         Sikshit Bharat
       </Link>
 
-      <p className="hidden font-student-display text-[38px] font-bold leading-[1.15] lg:block">
+      <p className="font-student-display text-base font-bold leading-snug lg:text-[38px] lg:leading-[1.15]">
         Coaching for JEE, NEET and CUET, sponsored.
       </p>
 
@@ -34,8 +35,8 @@ const AuthLayout = ({ width = 'lg' }) => (
       </ol>
     </aside>
 
-    <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-14 lg:py-16">
-      <div className={widths[width]}>
+    <main className="min-w-0 flex-1 px-3 py-5 min-[360px]:px-4 sm:py-8 sm:px-8 lg:px-14 lg:py-16">
+      <div className={`mx-auto lg:mx-0 ${widths[width]}`}>
         <Outlet />
       </div>
     </main>

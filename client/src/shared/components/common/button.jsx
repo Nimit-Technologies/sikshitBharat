@@ -6,7 +6,7 @@ const variants = {
   outline:
     'rounded-lg border border-blue-200 bg-white px-[18px] py-3 text-student-blue hover:text-student-navy',
   text: 'px-3.5 py-3 text-student-blue hover:text-student-navy',
-  link: 'text-[13px] text-student-blue underline hover:text-student-navy',
+  link: 'min-h-11 text-[13px] text-student-blue underline hover:text-student-navy desktop:min-h-0',
 }
 
 // Renders a link when `to` is given, otherwise a button.

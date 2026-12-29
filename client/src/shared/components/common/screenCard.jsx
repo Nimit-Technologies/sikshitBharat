@@ -16,9 +16,9 @@ const ScreenCard = ({ title, description, actions, onSubmit, blockedReason, chil
 
   return (
     <Wrapper onSubmit={onSubmit && handleSubmit} className="flex flex-col gap-5">
-      <div className="flex flex-col gap-[18px] rounded-[14px] border border-student-line bg-white p-5 sm:px-7 sm:pb-6 sm:pt-7">
+      <div className="flex flex-col gap-[18px] rounded-[14px] border border-student-line bg-white p-4 min-[360px]:p-5 sm:px-7 sm:pb-6 sm:pt-7">
         <div className="flex flex-col gap-1.5">
-          <h1 className="font-student-display text-[26px] font-bold leading-tight text-student-ink">
+          <h1 className="font-student-display text-2xl font-bold leading-tight text-student-ink sm:text-[26px]">
             {title}
           </h1>
           {description && <p className="text-sm leading-normal text-student-muted">{description}</p>}
@@ -33,7 +33,12 @@ const ScreenCard = ({ title, description, actions, onSubmit, blockedReason, chil
         </div>
       )}
 
-      {actions && <div className="flex flex-wrap items-center justify-end gap-3">{actions}</div>}
+      {/* On phones the actions are full width, with the main one (the last) on top. */}
+      {actions && (
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
+          {actions}
+        </div>
+      )}
     </Wrapper>
   )
 }

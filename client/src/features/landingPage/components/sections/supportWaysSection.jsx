@@ -15,7 +15,7 @@ const iconMap = {
 
 const SupportWaysSection = ({ data }) => {
   return (
-    <section id={data.id} className="w-full bg-ivory py-16 sm:py-20 lg:py-24 overflow-hidden">
+    <section id={data.id} className="w-full bg-ivory py-12 sm:py-20 lg:py-24 overflow-hidden">
       <Container>
         {/* Section Header */}
         <motion.div {...reveal({ y: 25 })} className="text-center max-w-4xl mx-auto">
@@ -31,10 +31,10 @@ const SupportWaysSection = ({ data }) => {
               <motion.div
                 key={item.title}
                 {...reveal({ y: 25 }, { duration: 0.5, delay: index * 0.1 })}
-                className="flex min-h-[220px] flex-col rounded-xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6"
+                className="flex flex-col min-[540px]:min-h-[220px] rounded-xl border border-line bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-6"
               >
                 {/* Icon */}
-                <div className="mb-7 text-forest">
+                <div className="mb-4 min-[540px]:mb-7 text-forest">
                   <Icon size={29} strokeWidth={1.6} />
                 </div>
 
@@ -58,7 +58,7 @@ const SupportWaysSection = ({ data }) => {
           {data.button && (
             <Link
               to={data.button.href}
-              className="inline-flex items-center justify-center gap-3 rounded-lg bg-forest px-7 py-5 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-forest-dark"
+              className="inline-flex items-center justify-center gap-3 rounded-lg bg-forest px-7 py-4 sm:py-5 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:bg-forest-dark"
             >
               {data.button.label}
 

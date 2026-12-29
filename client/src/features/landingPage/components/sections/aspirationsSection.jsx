@@ -31,7 +31,7 @@ const AspirationsSection = ({ data }) => {
           </div>
 
           {/* Right Text */}
-          <p className="shrink-0 pb-1 text-xs text-muted-ink sm:text-sm lg:text-base">{data.note}</p>
+          <p className="shrink-0 pb-1 text-[13px] text-muted-ink sm:text-sm lg:text-base">{data.note}</p>
         </motion.div>
 
         {/* Aspiration Cards */}
@@ -86,19 +86,17 @@ const AspirationsSection = ({ data }) => {
                     </div>
 
                     {/* Subtitle */}
-                    <p className="mt-1 text-xs font-semibold text-forest sm:text-sm">{item.subtitle}</p>
+                    <p className="mt-1 text-[13px] font-semibold text-forest sm:text-sm">{item.subtitle}</p>
 
                     {/* Description */}
-                    <p className="mt-3 text-xs leading-5 text-muted-ink sm:text-sm sm:leading-6 lg:mt-4">
-                      {item.description}
-                    </p>
+                    <p className="mt-3 text-sm leading-6 text-muted-ink lg:mt-4">{item.description}</p>
 
                     {/* Student Tags */}
                     <div className="mt-4 flex flex-wrap gap-1.5 sm:gap-2 lg:mt-6">
                       {item.classes.map((className) => (
                         <span
                           key={className}
-                          className="rounded-md bg-paper px-2 py-1 text-[9px] text-muted-ink sm:px-3 sm:py-1.5 sm:text-[11px]"
+                          className="rounded-md bg-paper px-2 py-1 text-[11px] text-muted-ink sm:px-3 sm:py-1.5"
                         >
                           {className}
                         </span>
