@@ -1,0 +1,14 @@
+model Instalment {
+  id           String   @id @default(cuid())
+  batchId      String
+  instalmentNo Int
+  amount       Int // paise
+  dueDate      DateTime @db.Date
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  batch   Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  payouts Payout[]
+
+  @@unique([batchId, instalmentNo])
+}

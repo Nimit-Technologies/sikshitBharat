@@ -97,6 +97,7 @@ ESLint and Prettier run automatically on staged files before each commit. You ca
 npm run lint        # report problems
 npm run lint:fix    # fix what can be fixed
 npm run format      # format every file
+npm test            # run inside client/ or server/
 ```
 
 Install the ESLint and Prettier extensions in your editor and turn on format-on-save.
@@ -113,9 +114,8 @@ npm --prefix client run ui:add -- dialog
 
 ```
 client/src/
-├── App.jsx              providers: Clerk, Redux, router
-├── main.jsx             entry point
-├── routes/index.jsx     the router (paths only)
+├── App.jsx              every route (paths only)
+├── main.jsx             entry point and providers: router, Clerk, Redux
 ├── pages/               pages that belong to no single feature (Home)
 ├── features/<name>/     one folder per feature, created when you start it:
 │   ├── api.js           RTK Query endpoints (api.injectEndpoints)
@@ -149,12 +149,12 @@ server/src/
 - Data from the API goes through RTK Query (`api.js`); use a slice only for state the server doesn't own, such as a multi-step form.
 - Server routes: `requireAuth` makes the signed-in user available as `res.locals.user`; add `requireRole('ADMIN')` (or another role) after it to limit a route.
 - Don't create empty files or folders ahead of time; add them when the code needs them.
-- Shared files (`client/src/App.jsx`, `client/src/store/`, `client/src/routes/`, `server/src/app.js`, `server/src/prisma/schema.prisma`) need extra care in review.
+- Shared files (`client/src/App.jsx`, `client/src/main.jsx`, `client/src/store/`, `server/src/app.js`, `server/src/prisma/schema/`) need extra care in review.
 - Third-party API calls live only in `server/src/integrations/`.
 
 ## Database changes (Prisma)
 
-1. Edit `server/src/prisma/schema.prisma`.
+1. Edit the matching file in `server/src/prisma/schema/` (one `.prisma` file per domain; `schema.prisma` there holds the generator and datasource).
 2. Run `npm --prefix server run db:migrate` and give the migration a clear name.
 3. Commit the schema **and** the new migration folder in the same PR.
 4. Never edit or delete a migration that is already on `development`.

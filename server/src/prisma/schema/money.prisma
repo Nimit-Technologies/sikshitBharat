@@ -1,0 +1,160 @@
+// Donations, allocations to students, payouts to institutes and the ledger.
+// All amounts are in paise, as Int: at most ₹2.14 crore per row. Sums are
+// computed in SQL, where they come back as bigint, so totals cannot overflow.
+//
+// Rules the database enforces beyond this file (see the migration SQL):
+//   - every amount is > 0 (ledger: <> 0)
+//   - the entries of each ledger txnId sum to 0, checked at commit
+//   - ledger rows cannot be updated or deleted
+//
+// Rules the code must enforce, with the row locked (SELECT ... FOR UPDATE):
+//   - allocations of a donation never exceed the donation amount
+//   - Application.fundedAmount changes only by an atomic increment
+//   - payouts of an application never exceed its fundedAmount
+
+enum DonationStatus {
+  CREATED
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum AllocationStatus {
+  RESERVED
+  CONFIRMED
+  RELEASED
+}
+
+enum ThankYouStatus {
+  READY
+  SENT
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+}
+
+// Where money sits. Each ledger transaction moves money between accounts.
+enum LedgerAccount {
+  GATEWAY // paid by the donor, held by Razorpay
+  DONATION_POOL // received, not yet allocated to a student
+  ALLOCATED // allocated to an application, not yet paid out
+  PAID_OUT // paid to an institute
+  REFUNDED // returned to the donor
+}
+
+model Donation {
+  id                String         @id @default(cuid())
+  donorId           String
+  packageId         String?
+  // Created with the Razorpay order, before payment: the key that makes
+  // webhook retries safe.
+  razorpayOrderId   String         @unique
+  razorpayPaymentId String?        @unique // set when paid
+  amount            Int
+  status            DonationStatus @default(CREATED)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  donor         DonorProfile  @relation(fields: [donorId], references: [id])
+  package       Package?      @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  allocations   Allocation[]
+  ledgerEntries LedgerEntry[]
+
+  @@index([donorId])
+}
+
+// Part of a donation reserved for, then confirmed to, one application.
+model Allocation {
+  id            String           @id @default(cuid())
+  donationId    String
+  applicationId String
+  amount        Int
+  status        AllocationStatus @default(RESERVED)
+  expiresAt     DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  donation      Donation      @relation(fields: [donationId], references: [id])
+  application   Application   @relation(fields: [applicationId], references: [id])
+  thankYouNote  ThankYouNote?
+  ledgerEntries LedgerEntry[]
+
+  @@index([donationId])
+  @@index([applicationId])
+  @@index([status, expiresAt])
+}
+
+// Admin writes the message; the student clicks Send; delivered to the donor via Outbox.
+model ThankYouNote {
+  id           String         @id @default(cuid())
+  allocationId String         @unique
+  setById      String?
+  message      String // the student cannot edit it
+  status       ThankYouStatus @default(READY)
+  sentAt       DateTime?
+  sentById     String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  allocation Allocation @relation(fields: [allocationId], references: [id], onDelete: Cascade)
+  setBy      User?      @relation("ThankYouSetBy", fields: [setById], references: [id], onDelete: SetNull)
+  sentBy     User?      @relation("ThankYouSentBy", fields: [sentById], references: [id], onDelete: SetNull)
+}
+
+// Payment to an institute for one instalment of one application.
+model Payout {
+  id                String       @id @default(cuid())
+  instituteId       String
+  applicationId     String
+  bankAccountId     String
+  invoiceDocumentId String?      @unique
+  instalmentId      String
+  amount            Int
+  status            PayoutStatus @default(PENDING)
+  // Generated before calling the payout provider and sent with the request:
+  // a retried job cannot pay twice.
+  idempotencyKey    String       @unique
+  providerPayoutId  String?      @unique // the provider's reference, once accepted
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  institute       Institute            @relation(fields: [instituteId], references: [id])
+  application     Application          @relation(fields: [applicationId], references: [id])
+  // Compound key: the bank account must belong to the same institute.
+  bankAccount     InstituteBankAccount @relation(fields: [bankAccountId, instituteId], references: [id, instituteId])
+  invoiceDocument Document?            @relation(fields: [invoiceDocumentId], references: [id], onDelete: SetNull)
+  instalment      Instalment           @relation(fields: [instalmentId], references: [id])
+  ledgerEntries   LedgerEntry[]
+
+  // One payout per instalment per application.
+  @@unique([applicationId, instalmentId])
+  @@index([instituteId])
+  @@index([status])
+}
+
+// Double-entry ledger. Append-only: rows are never updated or deleted, and the
+// entries of each txnId sum to 0 (both enforced in the database).
+model LedgerEntry {
+  id           String        @id @default(cuid())
+  txnId        String
+  account      LedgerAccount
+  amount       Int // signed paise: + into the account, - out of it
+  donationId   String?
+  allocationId String?
+  payoutId     String?
+  createdAt    DateTime      @default(now())
+
+  donation   Donation?   @relation(fields: [donationId], references: [id])
+  allocation Allocation? @relation(fields: [allocationId], references: [id])
+  payout     Payout?     @relation(fields: [payoutId], references: [id])
+
+  @@index([txnId])
+  @@index([account])
+  @@index([donationId])
+  @@index([allocationId])
+  @@index([payoutId])
+}

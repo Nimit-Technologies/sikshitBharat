@@ -1,0 +1,28 @@
+model Education {
+  id              String        @id @default(cuid())
+  applicationId   String        @unique
+  schoolAddressId String?       @unique
+  schoolName      String?
+  schoolBoard     SchoolBoard?
+  medium          Medium?
+  schoolType      SchoolType?
+  affiliationNo   String?
+  currentRollNo   String?
+  teacherName     String? // never shown to sponsors
+  teacherPhone    String? // never shown to sponsors
+  class10Source   Class10Source @default(TYPED)
+  class10Board    SchoolBoard?
+  class10RollNo   String?
+  class10Pct      Decimal?      @db.Decimal(4, 1)
+  class10Cgpa     Decimal?      @db.Decimal(3, 1) // CBSE: CGPA × 9.5 = %
+  class10PassedOn DateTime?     @db.Date
+  class12Board    SchoolBoard? // droppers only
+  class12RollNo   String?
+  class12Pct      Decimal?      @db.Decimal(4, 1)
+  class12PassedOn DateTime?     @db.Date
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  schoolAddress Address?    @relation(fields: [schoolAddressId], references: [id], onDelete: SetNull)
+}

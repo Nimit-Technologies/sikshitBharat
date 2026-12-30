@@ -1,4 +1,5 @@
 node_modules
+.agents
 dist
 npm-debug.log*
 .env

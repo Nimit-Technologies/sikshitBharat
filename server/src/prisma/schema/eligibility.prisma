@@ -1,0 +1,76 @@
+enum StudentType {
+  CLASS_11
+  CLASS_12
+  DROPPER
+}
+
+// Family income per year, as asked at the eligibility gate.
+enum IncomeBand {
+  UP_TO_1L
+  FROM_1L_TO_2L
+  FROM_2L_TO_3L
+  ABOVE_3L
+}
+
+enum Class10Source {
+  TYPED
+  DIGILOCKER
+}
+
+// Eligibility rules set by admin. The row with exam = null is the default;
+// a row for an exam overrides it. If no rows exist, the defaults in
+// config/constants.js apply.
+model EligibilitySetting {
+  id               String    @id @default(cuid())
+  exam             Exam?     @unique
+  maxFamilyIncome  Int // paise
+  minClass10Pct    Decimal   @db.Decimal(4, 1)
+  maxDropYears     Int
+  incomeCertCutoff DateTime? @db.Date
+  updatedById      String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+// A student's eligibility answers. Saved only after sign-up (nothing is stored
+// for anonymous visitors), so every row has a user.
+model EligibilityCheck {
+  id                  String        @id @default(cuid())
+  userId              String
+  studentType         StudentType
+  class12PassingYear  Int? // droppers only
+  targetExam          Exam
+  class10Pct          Decimal       @db.Decimal(4, 1)
+  class10Source       Class10Source @default(TYPED)
+  incomeBand          IncomeBand
+  state               String
+  institutesAvailable Int // approved institutes for the exam in the state, at check time
+  eligible            Boolean
+  failedRules         Json          @default("[]")
+  createdAt           DateTime      @default(now())
+
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  waitlistEntries InstituteWaitlist[]
+  applications    Application[]
+
+  @@index([userId, createdAt])
+}
+
+// Eligible student with no approved institute for their exam and state.
+model InstituteWaitlist {
+  id                 String    @id @default(cuid())
+  userId             String
+  eligibilityCheckId String
+  exam               Exam
+  state              String
+  createdAt          DateTime  @default(now())
+  notifiedAt         DateTime?
+
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eligibilityCheck EligibilityCheck @relation(fields: [eligibilityCheckId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, exam, state])
+  @@index([exam, state, notifiedAt])
+}

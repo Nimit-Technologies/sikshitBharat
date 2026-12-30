@@ -1,0 +1,48 @@
+enum OutboxStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model RoleChange {
+  id          String   @id @default(cuid())
+  userId      String
+  changedById String?
+  fromRole    Role?
+  toRole      Role
+  createdAt   DateTime @default(now())
+
+  user      User  @relation("RoleChangeUser", fields: [userId], references: [id], onDelete: Cascade)
+  changedBy User? @relation("RoleChangeBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+}
+
+// Reliable queue for emails, SMS and other notifications.
+model Outbox {
+  id        String       @id @default(cuid())
+  type      String
+  payload   Json
+  status    OutboxStatus @default(PENDING)
+  attempts  Int          @default(0)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@index([status, createdAt])
+}

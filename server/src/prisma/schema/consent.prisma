@@ -1,0 +1,18 @@
+model Consent {
+  id                    String        @id @default(cuid())
+  applicationId         String        @unique
+  type                  ConsentType
+  method                ConsentMethod
+  otpMobile             String?
+  otpVerifiedAt         DateTime?
+  guardianTypedName     String? // shared phone only
+  declarationAcceptedAt DateTime? // shared phone only
+  acceptedAt            DateTime?
+  photoConsent          Boolean       @default(false)
+  textVersion           String // e.g. v1.1
+  verifierConfirmedAt   DateTime? // required for shared phone
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}

@@ -6,7 +6,7 @@ import prettier from 'eslint-config-prettier'
 
 export default [
   {
-    ignores: ['**/node_modules/**', '**/dist/**', 'server/src/prisma/generated/**'],
+    ignores: ['**/node_modules/**', '**/dist/**', '**/.agents/**', 'server/src/prisma/generated/**'],
   },
 
   js.configs.recommended,
@@ -41,7 +41,13 @@ export default [
 
   // Backend and config/scripts (Node)
   {
-    files: ['server/**/*.js', 'client/scripts/**/*.mjs', '*.config.js', 'client/*.config.js'],
+    files: [
+      'server/**/*.js',
+      'client/scripts/**/*.mjs',
+      'scripts/**/*.mjs',
+      '*.config.js',
+      'client/*.config.js',
+    ],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: globals.node },
   },
 

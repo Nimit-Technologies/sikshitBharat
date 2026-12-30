@@ -1,0 +1,15 @@
+model Guardian {
+  id           String               @id @default(cuid())
+  studentId    String               @unique
+  firstName    String
+  lastName     String
+  relationship GuardianRelationship
+  mobile       String // may equal the student's; the verifier confirms
+  email        String?
+  occupation   String?
+  aadhaarLast4 String?              @db.Char(4)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}

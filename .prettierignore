@@ -3,3 +3,5 @@ dist
 package-lock.json
 server/src/prisma/generated
 server/src/prisma/migrations
+.claude/skills
+.agents

@@ -7,7 +7,7 @@ WORKDIR /app
 # ---- build: all deps + generated Prisma client ----
 FROM base AS build
 COPY package.json package-lock.json prisma.config.js ./
-COPY src/prisma/schema.prisma src/prisma/schema.prisma
+COPY src/prisma/schema src/prisma/schema
 # postinstall runs `prisma generate`; prisma.config.js needs a DATABASE_URL to load,
 # but generate never connects, so a placeholder is enough here.
 RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npm ci
@@ -31,5 +31,5 @@ COPY --from=build /app/src/prisma/generated ./src/prisma/generated
 USER node
 EXPOSE 5000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
-  CMD wget -qO- "http://127.0.0.1:${PORT:-5000}/api/health" > /dev/null || exit 1
+  CMD wget -qO- "http://127.0.0.1:${PORT:-5000}/api/v1/health" > /dev/null || exit 1
 CMD ["node", "src/server.js"]

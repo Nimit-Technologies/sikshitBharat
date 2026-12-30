@@ -1,0 +1,52 @@
+enum Recommendation {
+  APPROVE
+  REJECT
+  MORE_INFO
+}
+
+model VerificationAssignment {
+  id             String          @id @default(cuid())
+  applicationId  String
+  verifierId     String
+  recommendation Recommendation?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  verifier    User        @relation(fields: [verifierId], references: [id])
+
+  @@index([applicationId])
+  @@index([verifierId])
+}
+
+// The verifier asks the student to fix listed items.
+model InfoRequest {
+  id            String    @id @default(cuid())
+  applicationId String
+  verifierId    String
+  message       String
+  items         Json // sections / document ids to fix
+  reply         String?
+  repliedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  verifier    User        @relation(fields: [verifierId], references: [id])
+
+  @@index([applicationId])
+}
+
+model ApplicationStatusHistory {
+  id            String             @id @default(cuid())
+  applicationId String
+  changedById   String? // null = system (e.g. draft expiry)
+  fromStatus    ApplicationStatus?
+  toStatus      ApplicationStatus
+  reason        String?
+  createdAt     DateTime           @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  changedBy   User?       @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([applicationId, createdAt])
+}
