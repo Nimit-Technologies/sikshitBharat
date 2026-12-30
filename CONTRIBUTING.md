@@ -141,6 +141,7 @@ server/src/
 │   ├── <name>.controller.js   reads the request, sends the response
 │   ├── <name>.service.js      business logic and Prisma calls (add when needed)
 │   └── <name>.schema.js       Zod schemas for validate() (add when needed)
+├── lib/                 helpers used by several modules (dates, phone, Zod field schemas)
 ├── integrations/        every third-party API call (Razorpay, Setu, R2, ...)
 └── prisma/              schema, migrations, client
 ```
@@ -179,7 +180,7 @@ CI runs on every PR into `development` and `production`:
 - PR title format (`PR title check`, see [COMMIT_GUIDE.md](COMMIT_GUIDE.md))
 - Lint and format check
 - Client production build
-- Server boot check (`/api/health`)
+- Server boot check (`/api/v1/health`)
 - Docker image builds (client, server, migrate)
 
 All checks must pass and at least one reviewer must approve before merging. Reviewers are requested automatically from `.github/CODEOWNERS`.
