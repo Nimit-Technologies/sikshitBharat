@@ -1,19 +1,17 @@
-import { useSelector } from 'react-redux'
+import { useMemo } from 'react'
 import useAccount from '@/features/auth/hooks/useAccount'
-import { selectStudent } from '@/features/student/slice'
+import { useGetApplicationQuery, useGetMeQuery } from '@/features/student/api'
+import { toStudent } from '@/features/student/lib/mappers'
 
-// The student's draft, with the name from their Google account until they fill in step 2.
+// The signed-in student and their application, as the screens show them (see lib/mappers.js).
+// Only for screens inside StudentSession, which loads both before showing them.
 export default function useStudent() {
-  const student = useSelector(selectStudent)
-  const { firstName, lastName } = useAccount()
-  const { about } = student
+  const { firstName, lastName, email } = useAccount()
+  const { data: me } = useGetMeQuery()
+  const { data: application } = useGetApplicationQuery(undefined, { skip: !me.user.role })
 
-  return {
-    ...student,
-    about: {
-      ...about,
-      firstName: about.firstName || firstName,
-      lastName: about.lastName || lastName,
-    },
-  }
+  return useMemo(
+    () => toStudent({ me, application: application ?? null, account: { firstName, lastName, email } }),
+    [me, application, firstName, lastName, email],
+  )
 }

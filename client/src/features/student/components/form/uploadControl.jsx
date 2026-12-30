@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { getErrorMessage } from '@/shared/lib/apiError'
 import { cn } from '@/shared/lib/utils'
 
 const MAX_SIZE = 5 * 1024 * 1024
@@ -13,7 +14,8 @@ const layouts = {
   link: 'min-h-11 text-[13px] font-semibold text-student-blue underline desktop:min-h-0',
 }
 
-// File picker for PDF, JPG and PNG files up to 5 MB. Calls onSelect with the chosen File.
+// File picker for PDF, JPG and PNG files up to 5 MB. Calls onSelect with the chosen File. When that
+// returns a promise (an upload), it shows the progress and the error.
 const UploadControl = ({
   label,
   description = 'PDF, JPG or PNG · up to 5 MB',
@@ -24,8 +26,9 @@ const UploadControl = ({
   accept = '.pdf,.jpg,.jpeg,.png',
 }) => {
   const [error, setError] = useState('')
+  const [isUploading, setIsUploading] = useState(false)
 
-  const handleChange = (event) => {
+  const handleChange = async (event) => {
     const file = event.target.files[0]
     event.target.value = ''
     if (!file) return
@@ -35,20 +38,34 @@ const UploadControl = ({
     else if (file.size > MAX_SIZE) setError('The file is larger than 5 MB.')
     else {
       setError('')
-      onSelect(file)
+      setIsUploading(true)
+      try {
+        await onSelect(file)
+      } catch (err) {
+        setError(getErrorMessage(err))
+      } finally {
+        setIsUploading(false)
+      }
     }
   }
 
   return (
     <div className={layout === 'button' ? 'min-w-0 flex-1' : 'min-w-0'}>
       <label
+        aria-busy={isUploading || undefined}
         className={cn(
           'flex cursor-pointer items-center justify-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-student-blue',
           layouts[layout],
           className,
         )}
       >
-        <input type="file" accept={accept} onChange={handleChange} className="sr-only" />
+        <input
+          type="file"
+          accept={accept}
+          disabled={isUploading}
+          onChange={handleChange}
+          className="sr-only"
+        />
 
         {layout === 'box' ? (
           <>
@@ -64,9 +81,13 @@ const UploadControl = ({
             >
               <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
             </svg>
-            <span className="text-sm font-semibold text-student-ink">{label}</span>
+            <span className="text-sm font-semibold text-student-ink">
+              {isUploading ? 'Uploading…' : label}
+            </span>
             <span className="break-all text-[13px] text-student-muted">{fileName || description}</span>
           </>
+        ) : isUploading ? (
+          'Uploading…'
         ) : (
           label
         )}

@@ -1,44 +1,64 @@
-import { useState } from 'react'
-import { useSelector } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
-import { Button, ScreenCard } from '@/shared/components/common'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Button, ErrorNotice, ScreenCard, SmallText } from '@/shared/components/common'
 import { Panel } from '@/features/student/components/common'
 import { FormInput } from '@/shared/components/form'
 import { FieldGrid, UploadControl } from '@/features/student/components/form'
-import { examSubjects, percentageProps } from '@/features/student/data/options'
+import {
+  useGetProgressQuery,
+  useSaveMonthlyUpdateMutation,
+  useUploadDocumentMutation,
+} from '@/features/student/api'
+import { percentageProps } from '@/features/student/data/options'
 import useFormValues from '@/features/student/hooks/useFormValues'
-import { selectStudent } from '@/features/student/slice'
+import useStudent from '@/features/student/hooks/useStudent'
+import { formatDay, formatMonth } from '@/features/student/lib/format'
+import { fromMonthlyUpdate, toMonthlyUpdate } from '@/features/student/lib/mappers'
+import { getDueDate, getMonthKey, getPendingMonths, isPastDue } from '@/features/student/lib/progress'
 
 const scoreProps = { ...percentageProps, step: '0.1' }
 
-const MonthlyUpdate = () => {
+const UpdateForm = ({ month, entry, subjects, exam }) => {
   const navigate = useNavigate()
-  const { eligibility, courseFee } = useSelector(selectStudent)
-  const subjects = examSubjects[eligibility.exam] ?? courseFee.cuetSubjects
-  const [report, setReport] = useState('')
-  const { field } = useFormValues({
-    ...Object.fromEntries(subjects.map((subject) => [subject, ''])),
-    attendance: '',
-    tests: '',
-    averageScore: '',
-    rank: '',
-    remark: '',
-    comment: '',
-  })
+  const [saveUpdate] = useSaveMonthlyUpdateMutation()
+  const [saveDraft, draft] = useSaveMonthlyUpdateMutation()
+  const [uploadDocument] = useUploadDocumentMutation()
+  const dueDate = getDueDate(month)
+  const canCorrect = isPastDue(dueDate)
+    ? 'This one is late, so you can’t change it after you submit.'
+    : `You can edit until ${formatDay(dueDate)}.`
+  const { values, setValue, field } = useFormValues(toMonthlyUpdate(entry, subjects))
 
-  // TODO: save the draft and the update through the API.
-  const handleSubmit = () => navigate('/student/progress')
+  const handleSubmit = async () => {
+    await saveUpdate({ month, submit: true, ...fromMonthlyUpdate(values) }).unwrap()
+    navigate('/student/progress')
+  }
+
+  const handleSaveDraft = async () => {
+    const { error } = await saveDraft({ month, submit: false, ...fromMonthlyUpdate(values) })
+    if (!error) navigate('/student/progress')
+  }
+
+  const handleReport = async (file) => {
+    const { id } = await uploadDocument({ type: 'PROGRESS_REPORT', file }).unwrap()
+    setValue('report', id)
+  }
 
   return (
     <ScreenCard
-      title="Progress for April"
-      description="Use the numbers from your institute’s report or app. You can edit until 7 May."
+      title={`Progress for ${formatMonth(month)}`}
+      description={`Use the numbers from your institute’s report or app. ${canCorrect}`}
       onSubmit={handleSubmit}
       actions={
         <>
-          <Button to="/student/progress" variant="text">
-            Save draft
-          </Button>
+          {entry?.submittedAt ? (
+            <Button to="/student/progress" variant="text">
+              Cancel
+            </Button>
+          ) : (
+            <Button variant="text" onClick={handleSaveDraft} disabled={draft.isLoading}>
+              Save draft
+            </Button>
+          )}
           <Button type="submit">Submit update</Button>
         </>
       }
@@ -51,14 +71,16 @@ const MonthlyUpdate = () => {
       </FieldGrid>
 
       {subjects.length > 0 && (
-        <Panel title={`${eligibility.exam} subject scores %`}>
+        <Panel title={`${exam} subject scores %`}>
           <FieldGrid columns={3}>
             {subjects.map((subject) => (
               <FormInput
                 key={subject}
-                {...field(subject)}
+                name={subject}
                 id={`score-${subject.replace(/\s/g, '-')}`}
                 label={subject}
+                value={values.scores[subject]}
+                onChange={(event) => setValue('scores', { ...values.scores, [subject]: event.target.value })}
                 {...scoreProps}
               />
             ))}
@@ -70,12 +92,47 @@ const MonthlyUpdate = () => {
 
       <UploadControl
         label="Institute report or app screenshot (optional)"
-        fileName={report}
-        onSelect={(file) => setReport(file.name)}
+        fileName={values.report && 'Uploaded. Choose another file to replace it.'}
+        onSelect={handleReport}
       />
 
       <FormInput {...field('comment')} label="Your comment (optional)" />
+
+      <ErrorNotice error={draft.error} />
     </ScreenCard>
+  )
+}
+
+// Opens the month in the address (?month=2027-04), or the oldest one still to be sent.
+const MonthlyUpdate = () => {
+  const [searchParams] = useSearchParams()
+  const { application, eligibility, status } = useStudent()
+  const { data, error } = useGetProgressQuery(undefined, { skip: status !== 'ENROLLED' })
+
+  const month = data && (searchParams.get('month') ?? getPendingMonths(application.batch, data.entries)[0])
+
+  if (!month) {
+    const getText = () => {
+      if (status !== 'ENROLLED') return 'Monthly updates start after you are funded and enrolled.'
+      if (error) return ''
+      return data ? 'You are up to date. There is nothing to send now.' : 'Loading…'
+    }
+    return (
+      <ScreenCard title="Monthly update" actions={<Button to="/student/progress">Back to progress</Button>}>
+        <SmallText>{getText()}</SmallText>
+        <ErrorNotice error={error} />
+      </ScreenCard>
+    )
+  }
+
+  return (
+    <UpdateForm
+      key={month}
+      month={month}
+      entry={data.entries.find((entry) => getMonthKey(entry.month) === month)}
+      subjects={data.subjects}
+      exam={eligibility.exam}
+    />
   )
 }
 

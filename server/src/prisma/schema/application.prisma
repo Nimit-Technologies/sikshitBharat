@@ -58,6 +58,7 @@ enum DeductionType {
   DISCOUNT
   OTHER_SCHOLARSHIP
   FAMILY_CONTRIBUTION
+  OTHER // named in FeeComponent.label
 }
 
 // Used by institute requests and exam switch requests.

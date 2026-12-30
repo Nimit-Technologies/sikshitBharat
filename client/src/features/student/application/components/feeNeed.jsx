@@ -2,18 +2,25 @@ import { Button } from '@/shared/components/common'
 import { Badge, Panel, PanelRow } from '@/features/student/components/common'
 import { FormField, FormInput } from '@/shared/components/form'
 import { FormSelect, UploadControl } from '@/features/student/components/form'
-import { costTypes } from '@/features/student/data/options'
-import { institute } from '@/features/student/data/sampleStudent'
-import { amountProps, getCourse, getRequestedNeed } from '@/features/student/application/lib/application'
-import { formatRupees } from '@/features/student/lib/format'
+import { useUploadDocumentMutation } from '@/features/student/api'
+import { costCodes } from '@/features/student/data/options'
+import { amountProps, getRequestedNeed } from '@/features/student/application/lib/application'
+import { formatPaise, formatRupees } from '@/features/student/lib/format'
 
 const updateRow = (rows, id, changes) => rows.map((row) => (row.id === id ? { ...row, ...changes } : row))
 const nextId = (rows) => Math.max(0, ...rows.map((row) => row.id)) + 1
 
 const rowStyles = 'grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1.4fr_1fr]'
 
-const FeeNeed = ({ courseId, costs, deductions, onCostsChange, onDeductionsChange }) => {
-  const course = getCourse(courseId)
+// `batch` is the chosen one, or undefined. A cost's `proof` is the id of its uploaded document.
+const FeeNeed = ({ instituteName, batch, costs, deductions, onCostsChange, onDeductionsChange }) => {
+  const [uploadDocument] = useUploadDocumentMutation()
+
+  // The other rows can change while the file uploads, so only this row is updated afterwards.
+  const handleProof = async (id, file) => {
+    const document = await uploadDocument({ type: 'FEE_PROOF', file }).unwrap()
+    onCostsChange((rows) => updateRow(rows, id, { proof: document.id }))
+  }
 
   return (
     <>
@@ -21,12 +28,12 @@ const FeeNeed = ({ courseId, costs, deductions, onCostsChange, onDeductionsChang
         <PanelRow
           title="Course fee"
           detail={
-            course
-              ? `Filled from ${institute.name}’s fee list · ${course.instalments} instalments · can’t be edited`
-              : 'Filled in when you choose a course.'
+            batch
+              ? `Filled from ${instituteName}’s fee list · ${batch.instalments.length} instalments · can’t be edited`
+              : 'Filled in when you choose a batch.'
           }
         >
-          {course && <span className="text-sm font-semibold">{formatRupees(course.fee)}</span>}
+          {batch && <span className="text-sm font-semibold">{formatPaise(batch.fee)}</span>}
         </PanelRow>
 
         <p className="text-[13px] font-semibold leading-normal text-student-label">
@@ -41,7 +48,7 @@ const FeeNeed = ({ courseId, costs, deductions, onCostsChange, onDeductionsChang
               <FormSelect
                 name={`costType${id}`}
                 label="Cost type"
-                options={costTypes}
+                options={Object.keys(costCodes)}
                 placeholder="Choose…"
                 required={Boolean(amount)}
                 value={type}
@@ -62,7 +69,7 @@ const FeeNeed = ({ courseId, costs, deductions, onCostsChange, onDeductionsChang
                     layout={proof ? 'link' : 'button'}
                     label={proof ? 'Replace' : 'Upload'}
                     className={proof ? 'font-normal' : 'px-3 py-[9px] text-[13px]'}
-                    onSelect={(file) => update({ proof: file.name })}
+                    onSelect={(file) => handleProof(id, file)}
                   />
                 </div>
               </FormField>
@@ -131,7 +138,7 @@ const FeeNeed = ({ courseId, costs, deductions, onCostsChange, onDeductionsChang
           </div>
         </div>
         <output className="text-[22px] font-bold">
-          {formatRupees(getRequestedNeed({ courseId, costs, deductions }))}
+          {formatRupees(getRequestedNeed({ courseFee: (batch?.fee ?? 0) / 100, costs, deductions }))}
         </output>
       </div>
     </>

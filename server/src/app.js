@@ -13,6 +13,10 @@ import { eligibilityRouter } from './modules/eligibility/eligibility.routes.js'
 import { donationRouter } from './modules/donation/donation.routes.js'
 import { verificationRouter } from './modules/verification/verification.routes.js'
 import { payoutRouter } from './modules/payout/payout.routes.js'
+import { applicationRouter } from './modules/application/application.routes.js'
+import { documentRouter } from './modules/document/document.routes.js'
+import { progressRouter } from './modules/progress/progress.routes.js'
+import { fundingRouter } from './modules/funding/funding.routes.js'
 import { instituteRouter } from './modules/institute/institute.routes.js'
 
 export const app = express()
@@ -41,6 +45,10 @@ app.use(`${API_PREFIX}/donations`, donationRouter)
 app.use(`${API_PREFIX}/verification`, verificationRouter)
 app.use(`${API_PREFIX}/payouts`, payoutRouter)
 app.use(`${API_PREFIX}/institutes`, instituteRouter)
+app.use(`${API_PREFIX}/applications`, applicationRouter)
+app.use(`${API_PREFIX}/documents`, documentRouter)
+app.use(`${API_PREFIX}/progress`, progressRouter)
+app.use(`${API_PREFIX}/funding`, fundingRouter)
 
 app.use(notFound)
 app.use(errorHandler)

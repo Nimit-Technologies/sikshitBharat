@@ -10,14 +10,14 @@ import StudentShell from './studentShell'
 // screen's `title` (text, or a function of the student), `active` navigation label and `badge`.
 const DashboardLayout = () => {
   const student = useStudent()
-  const { title, active, badge: screenBadge } = getScreen(useLocation().pathname)
-  const badge = typeof screenBadge === 'function' ? screenBadge(student) : screenBadge
+  const { title, active, badge: getBadge } = getScreen(useLocation().pathname)
+  const badge = getBadge?.(student)
 
   return (
     <StudentShell
       navLabel="Main"
       brandPath="/student/home"
-      items={getMainNavigation(student.completedSteps, active)}
+      items={getMainNavigation(student, active)}
       title={typeof title === 'function' ? title(student) : title}
       meta={badge && <Badge tone={badge.tone}>{badge.label}</Badge>}
       studentName={getPublicName(student.about)}

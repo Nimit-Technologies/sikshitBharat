@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { Button, Notice, ScreenCard } from '@/shared/components/common'
 import { FormInput } from '@/shared/components/form'
 import { FieldGrid, FormSelect, UploadControl } from '@/features/student/components/form'
-import { districts } from '@/features/student/data/options'
+import { useRequestInstituteMutation, useUploadDocumentMutation } from '@/features/student/api'
 import { amountProps } from '@/features/student/application/lib/application'
 import useFormValues from '@/features/student/hooks/useFormValues'
-import { completeStep, saveSection, selectStudent } from '@/features/student/slice'
+import useStudent from '@/features/student/hooks/useStudent'
+import { fromInstituteRequest } from '@/features/student/lib/mappers'
+import { getPathAfterSaving } from '@/features/student/lib/paths'
 
 const emptyRequest = {
   instituteName: '',
@@ -22,16 +23,21 @@ const emptyRequest = {
 
 const RequestInstitute = () => {
   const navigate = useNavigate()
-  const dispatch = useDispatch()
-  const { eligibility } = useSelector(selectStudent)
-  const [receipt, setReceipt] = useState('')
+  const { eligibility, status } = useStudent()
+  const [uploadDocument] = useUploadDocumentMutation()
+  const [requestInstitute] = useRequestInstituteMutation()
+  // { id, name } of the uploaded file
+  const [receipt, setReceipt] = useState(null)
   const { values, field } = useFormValues(emptyRequest)
 
-  // TODO: send the request through the API.
-  const handleSubmit = () => {
-    dispatch(saveSection({ section: 'courseFee', values: { requestedInstitute: values.instituteName } }))
-    dispatch(completeStep(4))
-    navigate('/student/documents')
+  const handleReceipt = async (file) => {
+    const { id } = await uploadDocument({ type: 'INSTITUTE_FEE_RECEIPT', file }).unwrap()
+    setReceipt({ id, name: file.name })
+  }
+
+  const handleSubmit = async () => {
+    await requestInstitute({ ...fromInstituteRequest(values), proofDocumentId: receipt.id }).unwrap()
+    navigate(getPathAfterSaving(status, '/student/documents'))
   }
 
   return (
@@ -53,13 +59,7 @@ const RequestInstitute = () => {
 
       <FieldGrid>
         <FormInput {...field('city')} label="City" required />
-        <FormSelect
-          {...field('district')}
-          label="District"
-          options={districts}
-          placeholder="Choose…"
-          required
-        />
+        <FormInput {...field('district')} label="District" required />
         <FormInput {...field('phone')} label="Institute phone" type="tel" required />
         <FormInput {...field('contactPerson')} label="Contact person (optional)" />
         <FormInput name="exam" label="Exam" value={eligibility.exam} readOnly />
@@ -76,8 +76,8 @@ const RequestInstitute = () => {
 
       <UploadControl
         label="Upload fee receipt or brochure"
-        fileName={receipt}
-        onSelect={(file) => setReceipt(file.name)}
+        fileName={receipt?.name}
+        onSelect={handleReceipt}
       />
 
       <Notice>

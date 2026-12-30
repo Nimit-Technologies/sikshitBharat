@@ -1,39 +1,54 @@
-import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import FeeNeed from '@/features/student/application/components/feeNeed'
 import InstitutePicker from '@/features/student/application/components/institutePicker'
-import { Button, Notice, ScreenCard } from '@/shared/components/common'
+import { findBatch } from '@/features/student/application/lib/application'
+import { Button, ErrorNotice, Notice, ScreenCard, SmallText } from '@/shared/components/common'
 import { Badge, Panel, PanelRow, SectionHeading } from '@/features/student/components/common'
 import { PillGroup } from '@/features/student/components/form'
+import { useGetInstitutesQuery, useSaveCourseFeeMutation } from '@/features/student/api'
 import { cuetSubjects } from '@/features/student/data/options'
 import useFormValues from '@/features/student/hooks/useFormValues'
-import { checkEligibility, getMinimumClass10 } from '@/features/student/lib/eligibility'
+import useStudent from '@/features/student/hooks/useStudent'
 import { toNumber } from '@/features/student/lib/format'
-import { completeStep, saveSection, selectStudent } from '@/features/student/slice'
+import { fromCourseFee } from '@/features/student/lib/mappers'
+import { getPathAfterSaving } from '@/features/student/lib/paths'
 
 const CourseFee = () => {
   const navigate = useNavigate()
-  const dispatch = useDispatch()
-  const { eligibility, courseFee } = useSelector(selectStudent)
+  const { application, eligibility, school, courseFee, status } = useStudent()
   const { values, setValue, choiceField } = useFormValues(courseFee)
-  const { exam, class10, state } = eligibility
+  const [saveCourseFee] = useSaveCourseFeeMutation()
+  const { exam, state } = eligibility
+  const { data: institutes = [], isLoading, error } = useGetInstitutesQuery({ exam, state })
 
-  const { errors, institutes } = checkEligibility(eligibility)
-  const isMissingSubjects = exam === 'CUET' && values.cuetSubjects.length === 0
-
-  const isMissingProof = values.costs.some(({ amount, proof }) => toNumber(amount) > 0 && !proof)
+  // Empty when nothing is chosen, or when the choice no longer fits the exam or state.
+  const { institute, batch } = findBatch(institutes, values.batchId)
+  const minimum = application.rules?.minClass10Pct
+  const isBelowMinimum = minimum !== undefined && Number(school.class10) < minimum
 
   const getBlockedReason = () => {
-    // The search can hide the institute, and with it the two required fields.
-    if (!values.courseId || !values.batch) return 'Choose a course and a batch.'
+    if (exam === 'CUET' && values.cuetSubjects.length === 0) return 'Choose your CUET subjects.'
+    // The search can hide the institute, and with it the required fields.
+    if (!batch) return 'Choose a course and a batch.'
+    const isMissingProof = values.costs.some(({ amount, proof }) => toNumber(amount) > 0 && !proof)
     return isMissingProof ? 'Upload a proof for each cost you added.' : ''
   }
 
-  const handleSubmit = () => {
-    // Choosing an approved institute replaces an earlier request.
-    dispatch(saveSection({ section: 'courseFee', values: { ...values, requestedInstitute: '' } }))
-    dispatch(completeStep(4))
-    navigate('/student/documents')
+  // Each course has its own batches.
+  const handleCourseChange = (courseId) => {
+    setValue('courseId', courseId)
+    setValue('batchId', '')
+  }
+
+  const handleSubmit = async () => {
+    await saveCourseFee(fromCourseFee(values)).unwrap()
+    navigate(getPathAfterSaving(status, '/student/documents'))
+  }
+
+  const getExamDetail = () => {
+    if (isBelowMinimum) return `${exam} needs ${minimum}% or more in Class 10.`
+    const marks = `From your eligibility check. Your Class 10 marks (${school.class10}%)`
+    return minimum === undefined ? `${marks}.` : `${marks} meet the ${exam} rule (${minimum}% or more).`
   }
 
   return (
@@ -50,7 +65,7 @@ const CourseFee = () => {
           <Button to="/student/school" variant="text">
             Back
           </Button>
-          <Button type="submit" disabled={institutes === 0 || isMissingSubjects}>
+          <Button type="submit" disabled={institutes.length === 0}>
             Save and continue
           </Button>
         </>
@@ -58,16 +73,13 @@ const CourseFee = () => {
     >
       <SectionHeading number={1}>Exam</SectionHeading>
 
-      <PanelRow
-        title={`Target exam: ${exam}`}
-        detail={
-          errors.class10 ??
-          `From your eligibility check. Your Class 10 marks (${class10}%) meet the ${exam} rule (${getMinimumClass10(exam)}% or more).`
-        }
-      >
-        <Button to="/student/edit-answers" state={{ returnPath: '/student/course-fee' }} variant="link">
-          Change
-        </Button>
+      <PanelRow title={`Target exam: ${exam}`} detail={getExamDetail()}>
+        {/* After submitting, the exam changes only through a switch request. */}
+        {status === 'DRAFT' && (
+          <Button to="/student/edit-answers" state={{ returnPath: '/student/course-fee' }} variant="link">
+            Change
+          </Button>
+        )}
       </PanelRow>
 
       <Panel title="CUET only" tone="dashed" aside={<Badge>Shown when CUET is picked</Badge>}>
@@ -88,21 +100,28 @@ const CourseFee = () => {
         </Notice>
       )}
 
-      <InstitutePicker
-        exam={exam}
-        state={state}
-        courseId={values.courseId}
-        batch={values.batch}
-        onCourseChange={(value) => setValue('courseId', value)}
-        onBatchChange={(value) => setValue('batch', value)}
-      />
+      <ErrorNotice error={error} />
+      {isLoading ? (
+        <SmallText>Loading institutes…</SmallText>
+      ) : (
+        <InstitutePicker
+          institutes={institutes}
+          exam={exam}
+          state={state}
+          courseId={values.courseId}
+          batchId={values.batchId}
+          onCourseChange={handleCourseChange}
+          onBatchChange={(value) => setValue('batchId', value)}
+        />
+      )}
 
-      {institutes > 0 && (
+      {institutes.length > 0 && (
         <>
           <SectionHeading number={3}>Fee need</SectionHeading>
 
           <FeeNeed
-            courseId={values.courseId}
+            instituteName={institute?.name}
+            batch={batch}
             costs={values.costs}
             deductions={values.deductions}
             onCostsChange={(value) => setValue('costs', value)}

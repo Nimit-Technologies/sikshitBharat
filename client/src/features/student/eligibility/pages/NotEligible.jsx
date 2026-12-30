@@ -1,15 +1,17 @@
 import { useSelector } from 'react-redux'
 import { Navigate } from 'react-router-dom'
 import EligibilityFields from '@/features/student/eligibility/components/eligibilityFields'
-import { Button, Notice, ScreenCard } from '@/shared/components/common'
-import { checkEligibility, hasAnswers } from '@/features/student/lib/eligibility'
+import { Button, ErrorNotice, Notice, ScreenCard } from '@/shared/components/common'
+import useEligibilityCheck from '@/features/student/hooks/useEligibilityCheck'
+import { hasAnswers } from '@/features/student/lib/eligibility'
 import { selectStudent } from '@/features/student/slice'
 
 const NotEligible = () => {
-  const { eligibility } = useSelector(selectStudent)
+  const { answers } = useSelector(selectStudent)
+  const { errors, error } = useEligibilityCheck(answers)
 
   // Opened by its address, without doing the check first.
-  if (!hasAnswers(eligibility)) return <Navigate to="/student/eligibility" replace />
+  if (!hasAnswers(answers)) return <Navigate to="/student/eligibility" replace />
 
   return (
     <ScreenCard
@@ -24,7 +26,8 @@ const NotEligible = () => {
         </>
       }
     >
-      <EligibilityFields values={eligibility} errors={checkEligibility(eligibility).errors} isReadOnly />
+      <EligibilityFields values={answers} errors={errors} isReadOnly />
+      <ErrorNotice error={error} />
 
       <Notice tone="danger">
         You can’t create a student account with these answers. If something was wrong, change it and check

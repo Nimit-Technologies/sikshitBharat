@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { requireEnv } from '../../config/env.js'
 import { DOWNLOAD_URL_TTL, UPLOAD_URL_TTL } from '../../config/constants.js'
@@ -29,6 +29,16 @@ function bucketName(bucket) {
 export function getUploadUrl(bucket, key, contentType) {
   const cmd = new PutObjectCommand({ Bucket: bucketName(bucket), Key: key, ContentType: contentType })
   return getSignedUrl(r2(), cmd, { expiresIn: UPLOAD_URL_TTL })
+}
+
+export function putObject(bucket, key, body, contentType) {
+  return r2().send(
+    new PutObjectCommand({ Bucket: bucketName(bucket), Key: key, Body: body, ContentType: contentType }),
+  )
+}
+
+export function deleteObject(bucket, key) {
+  return r2().send(new DeleteObjectCommand({ Bucket: bucketName(bucket), Key: key }))
 }
 
 export function getDownloadUrl(bucket, key) {

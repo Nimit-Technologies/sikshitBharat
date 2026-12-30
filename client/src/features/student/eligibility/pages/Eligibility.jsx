@@ -3,20 +3,25 @@ import { useNavigate } from 'react-router-dom'
 import EligibilityFields from '@/features/student/eligibility/components/eligibilityFields'
 import { Button, Notice, ScreenCard } from '@/shared/components/common'
 import useFormValues from '@/features/student/hooks/useFormValues'
-import { checkEligibility, hasAnswers } from '@/features/student/lib/eligibility'
-import { saveSection, selectStudent } from '@/features/student/slice'
+import useEligibilityCheck from '@/features/student/hooks/useEligibilityCheck'
+import { useLazyCheckEligibilityQuery } from '@/features/student/api'
+import { hasAnswers } from '@/features/student/lib/eligibility'
+import { fromAnswers } from '@/features/student/lib/mappers'
+import { saveAnswers, selectStudent } from '@/features/student/slice'
 
 const Eligibility = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
-  const { eligibility } = useSelector(selectStudent)
-  const { values, handleChange, setValue } = useFormValues(eligibility)
-  const { isEligible, institutes } = checkEligibility(values)
+  const { answers } = useSelector(selectStudent)
+  const [checkEligibility] = useLazyCheckEligibilityQuery()
+  const { values, handleChange, setValue } = useFormValues(answers)
+  const { isEligible, institutes } = useEligibilityCheck(values)
 
-  const handleSubmit = () => {
-    dispatch(saveSection({ section: 'eligibility', values: { ...values, isWaitlisted: false } }))
-    if (!isEligible) navigate('/student/not-eligible')
-    else if (institutes > 0) navigate('/student/sign-in', { state: { isEligible } })
+  const handleSubmit = async () => {
+    const { eligible, institutesAvailable } = await checkEligibility(fromAnswers(values), true).unwrap()
+    dispatch(saveAnswers(values))
+    if (!eligible) navigate('/student/not-eligible')
+    else if (institutesAvailable > 0) navigate('/student/sign-in', { state: { isEligible: true } })
     else navigate('/student/no-institute')
   }
 

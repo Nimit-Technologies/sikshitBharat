@@ -1,11 +1,7 @@
-import { useSelector } from 'react-redux'
 import { useLocation } from 'react-router-dom'
 import SignIn from '@/features/auth/pages/SignIn'
-import { getSignInPath } from '@/features/student/lib/paths'
-import { selectStudent } from '@/features/student/slice'
 
 const StudentSignIn = () => {
-  const { eligibility } = useSelector(selectStudent)
   const { state } = useLocation()
   // Set by the eligibility check. Students also come here to sign in, without checking first.
   const isEligible = Boolean(state?.isEligible)
@@ -20,7 +16,7 @@ const StudentSignIn = () => {
       }
       backPath={isEligible ? '/student/eligibility' : '/student'}
       callbackPath="/student/sso-callback"
-      nextPath={getSignInPath(eligibility)}
+      nextPath="/student/home"
     />
   )
 }

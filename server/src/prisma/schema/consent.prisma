@@ -2,7 +2,7 @@ model Consent {
   id                    String        @id @default(cuid())
   applicationId         String        @unique
   type                  ConsentType
-  method                ConsentMethod
+  method                ConsentMethod? // null for SELF: no OTP is needed
   otpMobile             String?
   otpVerifiedAt         DateTime?
   guardianTypedName     String? // shared phone only

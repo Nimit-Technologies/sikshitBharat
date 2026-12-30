@@ -1,40 +1,55 @@
-import { useDispatch, useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
 import EligibilityFields from '@/features/student/eligibility/components/eligibilityFields'
 import { Button, ScreenCard } from '@/shared/components/common'
 import useFormValues from '@/features/student/hooks/useFormValues'
-import { checkEligibility, hasAnswers } from '@/features/student/lib/eligibility'
-import { saveSection, selectStudent } from '@/features/student/slice'
+import useEligibilityCheck from '@/features/student/hooks/useEligibilityCheck'
+import useStudent from '@/features/student/hooks/useStudent'
+import { useJoinWaitlistMutation, useSaveEligibilityMutation } from '@/features/student/api'
+import { hasAnswers } from '@/features/student/lib/eligibility'
+import { fromAnswers } from '@/features/student/lib/mappers'
+import { selectStudent } from '@/features/student/slice'
 
 // The eligibility answers for a signed-in student; the check itself is only for signing up.
 // Opened from the waitlist, or from a step that passes its own path as `returnPath`.
 const EditAnswers = () => {
   const navigate = useNavigate()
-  const dispatch = useDispatch()
   const { state } = useLocation()
-  const { eligibility } = useSelector(selectStudent)
-  const { values, handleChange, setValue } = useFormValues(eligibility)
-  const { errors, isEligible, institutes } = checkEligibility(values)
+  const { eligibility, mobile, isWaitlisted } = useStudent()
+  // Answers from before signing up that could not be saved.
+  const { answers } = useSelector(selectStudent)
+  const { values, handleChange, setValue } = useFormValues(hasAnswers(eligibility) ? eligibility : answers)
+  const { errors, isChecked, isEligible } = useEligibilityCheck(values)
+  const [saveEligibility] = useSaveEligibilityMutation()
+  const [joinWaitlist] = useJoinWaitlistMutation()
 
   const isAnswered = hasAnswers(values)
 
   const getBlockedReason = () => {
     if (!isAnswered) return 'Answer every question, including your class and exam.'
-    return isEligible ? '' : 'You can’t apply with these answers. Check the ones marked in red.'
+    return !isChecked || isEligible ? '' : 'You can’t apply with these answers. Check the ones marked in red.'
   }
 
   // A step without answers would only send the student back here.
   const getCancelPath = () => {
     if (!hasAnswers(eligibility)) return '/student/home'
-    return state?.returnPath ?? '/student/waitlist'
+    return state?.returnPath ?? (isWaitlisted ? '/student/waitlist' : '/student/home')
   }
 
-  const handleSubmit = () => {
-    // Marks typed by hand are no longer the ones DigiLocker verified.
-    const digilocker = eligibility.digilocker && values.class10 === eligibility.class10
-    const isWaitlisted = eligibility.isWaitlisted && institutes === 0
-    dispatch(saveSection({ section: 'eligibility', values: { ...values, digilocker, isWaitlisted } }))
-    navigate(state?.returnPath ?? (institutes > 0 ? '/student/application' : '/student/waitlist'))
+  const handleSubmit = async () => {
+    // The Terms were accepted on the sign-in screen.
+    const { institutesAvailable } = await saveEligibility({
+      ...fromAnswers(values),
+      termsAccepted: true,
+    }).unwrap()
+
+    // A place on the waitlist is for one exam and state, so it moves with the answers.
+    const staysWaitlisted = isWaitlisted && institutesAvailable === 0
+    if (staysWaitlisted) await joinWaitlist().unwrap()
+
+    if (state?.returnPath) navigate(state.returnPath)
+    else if (!mobile) navigate('/student/verify-mobile')
+    else navigate(staysWaitlisted ? '/student/waitlist' : '/student/application')
   }
 
   return (
