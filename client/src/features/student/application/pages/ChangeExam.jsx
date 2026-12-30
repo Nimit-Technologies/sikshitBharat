@@ -1,40 +1,74 @@
-import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
-import { Button, Notice, ScreenCard, SmallText } from '@/shared/components/common'
+import { Button, ErrorNotice, Notice, ScreenCard, SmallText } from '@/shared/components/common'
 import { FormInput } from '@/shared/components/form'
 import { FieldGrid, FormSelect, FormTextarea } from '@/features/student/components/form'
+import { useGetInstitutesQuery, useRequestExamSwitchMutation } from '@/features/student/api'
 import { exams } from '@/features/student/data/options'
-import { institute } from '@/features/student/data/sampleStudent'
 import useFormValues from '@/features/student/hooks/useFormValues'
-import { getBatchLabel, getCourse } from '@/features/student/application/lib/application'
-import { selectStudent } from '@/features/student/slice'
-
-const SEARCH_ANOTHER = 'Search another institute'
+import useStudent from '@/features/student/hooks/useStudent'
+import {
+  getBatchDetails,
+  getBatchLabel,
+  getCourseLabel,
+} from '@/features/student/application/lib/application'
 
 const ChangeExam = () => {
   const navigate = useNavigate()
-  const { eligibility, courseFee } = useSelector(selectStudent)
+  const { application, eligibility, isSubmitted } = useStudent()
+  const [requestExamSwitch] = useRequestExamSwitchMutation()
   const otherExams = exams.filter((exam) => exam !== eligibility.exam)
-  const instituteLabel = `${institute.name}, ${institute.city}`
-  const { values, field } = useFormValues({
+  const { values, setValue, field } = useFormValues({
     exam: otherExams[0],
-    institute: instituteLabel,
-    courseId: institute.courses[0].id,
+    instituteId: '',
+    batchId: '',
     reason: '',
   })
+  const {
+    data: institutes = [],
+    isFetching,
+    error,
+  } = useGetInstitutesQuery({ exam: values.exam, state: eligibility.state }, { skip: !isSubmitted })
 
-  const course = getCourse(courseFee.courseId)
-  const currentCourse = [
-    eligibility.exam,
-    course && `${institute.name} · ${eligibility.exam} ${course.name}`,
-    getBatchLabel(courseFee.batch),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  if (!isSubmitted) {
+    return (
+      <ScreenCard
+        title="Change your target exam"
+        description="You haven’t submitted your application yet, so you can simply change your answers."
+        actions={
+          <Button to="/student/edit-answers" state={{ returnPath: '/student/home' }}>
+            Change my answers
+          </Button>
+        }
+      />
+    )
+  }
 
-  // TODO: open the institute search when SEARCH_ANOTHER is picked.
-  // TODO: send the switch request through the API.
-  const handleSubmit = () => navigate('/student/home', { state: { isSwitchRequested: true } })
+  const institute = institutes.find(({ id }) => id === values.instituteId)
+  const batches = (institute?.courses ?? []).flatMap((course) =>
+    course.batches.map((batch) => ({
+      value: batch.id,
+      label: `${course.exam} ${course.name} · ${getBatchDetails(batch)}`,
+    })),
+  )
+  const currentCourse = application.batch
+    ? `${getCourseLabel(application.batch)} · ${getBatchLabel(application.batch)}`
+    : eligibility.exam
+
+  // Each choice depends on the one before it.
+  const handleExamChange = (event) => {
+    setValue('exam', event.target.value)
+    setValue('instituteId', '')
+    setValue('batchId', '')
+  }
+  const handleInstituteChange = (event) => {
+    setValue('instituteId', event.target.value)
+    setValue('batchId', '')
+  }
+
+  const handleSubmit = async () => {
+    await requestExamSwitch({ batchId: values.batchId, reason: values.reason }).unwrap()
+    navigate('/student/home')
+  }
 
   return (
     <ScreenCard
@@ -45,9 +79,7 @@ const ChangeExam = () => {
           <Button to="/student/home" variant="text">
             Cancel
           </Button>
-          <Button type="submit" disabled={values.institute === SEARCH_ANOTHER}>
-            Send switch request
-          </Button>
+          <Button type="submit">Send switch request</Button>
         </>
       }
     >
@@ -58,21 +90,36 @@ const ChangeExam = () => {
 
       <FormInput name="current" label="Current exam and course" value={currentCourse} readOnly />
 
-      <FormSelect {...field('exam')} label="New exam" options={otherExams} />
+      <FormSelect {...field('exam')} onChange={handleExamChange} label="New exam" options={otherExams} />
 
       <FieldGrid>
-        <FormSelect {...field('institute')} label="Institute" options={[instituteLabel, SEARCH_ANOTHER]} />
         <FormSelect
-          {...field('courseId')}
-          label="Course and batch"
-          options={institute.courses.map(({ id, nextBatch }) => ({
+          {...field('instituteId')}
+          onChange={handleInstituteChange}
+          label="Institute"
+          placeholder={isFetching ? 'Loading…' : 'Choose…'}
+          options={institutes.map(({ id, name, address }) => ({
             value: id,
-            label: `${values.exam} ${nextBatch}`,
+            label: `${name}, ${address.city}`,
           }))}
+          hint={
+            !isFetching && !error && institutes.length === 0
+              ? `No approved ${values.exam} institute in ${eligibility.state} yet.`
+              : undefined
+          }
+          required
+        />
+        <FormSelect
+          {...field('batchId')}
+          label="Course and batch"
+          placeholder="Choose…"
+          options={batches}
+          required
         />
       </FieldGrid>
+      <ErrorNotice error={error} />
 
-      <FormTextarea {...field('reason')} label="Reason" required />
+      <FormTextarea {...field('reason')} label="Reason" maxLength={500} required />
 
       <SmallText>
         Your fee need will be checked again and the change goes to your verifier. You’ll see “Switch

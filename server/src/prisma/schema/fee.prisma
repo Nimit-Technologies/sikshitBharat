@@ -5,6 +5,7 @@ model FeeComponent {
   kind            FeeKind
   component       FeeComponentType? // for costs
   deductionType   DeductionType? // for deductions
+  label           String? // name of an OTHER deduction
   amount          Int // paise; the course fee is copied from the batch and read-only
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt

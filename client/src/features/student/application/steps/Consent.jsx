@@ -1,18 +1,22 @@
 import { useState } from 'react'
-import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import SponsorVisibility from '@/features/student/application/components/sponsorVisibility'
-import { Button, Notice, ScreenCard, SmallText } from '@/shared/components/common'
+import { Button, ErrorNotice, Notice, ScreenCard, SmallText } from '@/shared/components/common'
 import { SectionHeading } from '@/features/student/components/common'
 import { FormCheckbox, FormInput, OtpInput } from '@/shared/components/form'
 import { FieldGrid, FormSelect, PillGroup } from '@/features/student/components/form'
-import { photoChoices, relationships } from '@/features/student/data/options'
-import useAccount from '@/features/auth/hooks/useAccount'
+import { photoChoices, relationshipCodes } from '@/features/student/data/options'
+import useCountdown from '@/features/auth/hooks/useCountdown'
+import { useSaveConsentMutation, useSendGuardianOtpMutation } from '@/features/student/api'
 import useStudent from '@/features/student/hooks/useStudent'
 import useFormValues from '@/features/student/hooks/useFormValues'
 import { formatMobile, isMobile, isOtpComplete, mobileDigits } from '@/shared/lib/mobile'
-import { DATE_ERROR, formatShortDate, getAge, getPublicName } from '@/features/student/lib/format'
-import { completeStep, saveSection } from '@/features/student/slice'
+import { DATE_ERROR, getAge, getPublicName } from '@/features/student/lib/format'
+import { fromConsent } from '@/features/student/lib/mappers'
+import { getPathAfterSaving } from '@/features/student/lib/paths'
+
+// Seconds.
+const RESEND_WAIT = 30
 
 const getIntro = (age, isAdult, isSharedPhone) => {
   if (isAdult) return 'You are 18 or older, so you give consent yourself. No guardian OTP is needed.'
@@ -29,11 +33,14 @@ const getMobileHint = (isAdult, isSharedPhone) => {
 
 const Consent = () => {
   const navigate = useNavigate()
-  const dispatch = useDispatch()
-  const account = useAccount()
-  const { about, consent } = useStudent()
+  const { about, consent, mobile, status } = useStudent()
   const { values, handleChange, field, choiceField } = useFormValues(consent)
   const [otp, setOtp] = useState('')
+  // The number the last code went to.
+  const [codeSentTo, setCodeSentTo] = useState('')
+  const resend = useCountdown(0)
+  const [sendGuardianOtp, sending] = useSendGuardianOtpMutation()
+  const [saveConsent] = useSaveConsentMutation()
   const [typedName, setTypedName] = useState('')
   const [hasAgreed, setHasAgreed] = useState(false)
   const [hasGuardianAgreed, setHasGuardianAgreed] = useState(false)
@@ -42,22 +49,23 @@ const Consent = () => {
   const age = getAge(values.dateOfBirth)
   const isAdult = age !== null && age >= 18
   const isSharedPhone =
-    !isAdult &&
-    isMobile(values.guardianMobile) &&
-    mobileDigits(values.guardianMobile) === mobileDigits(account.mobile)
+    !isAdult && isMobile(values.guardianMobile) && mobileDigits(values.guardianMobile) === mobile
   const guardianName = `${values.guardianFirstName} ${values.guardianLastName}`.trim()
 
   const dateError = values.dateOfBirth.length >= 10 && age === null ? DATE_ERROR : ''
   const hasDetails =
     age !== null && Boolean(guardianName && values.relationship) && isMobile(values.guardianMobile)
   const isNameMatching = typedName.trim().toLowerCase() === guardianName.toLowerCase()
-  const isOtpAccepted = isOtpComplete(otp) && (!isSharedPhone || (isNameMatching && hasGuardianAgreed))
+  const isCodeSent = codeSentTo === mobileDigits(values.guardianMobile)
+  const isOtpAccepted =
+    isCodeSent && isOtpComplete(otp) && (!isSharedPhone || (isNameMatching && hasGuardianAgreed))
 
   const getBlockedReason = () => {
     if (!hasDetails) return 'Check the date of birth, guardian’s name, relationship and guardian’s mobile.'
     if (!values.photo) return 'Choose whether sponsors can see the photo.'
     if (isAdult) return hasAgreed ? '' : 'Tick the box to give your consent.'
     if (isOtpAccepted) return ''
+    if (!isCodeSent) return 'Send the OTP to your guardian, then enter it here.'
     return isSharedPhone
       ? 'The guardian must type their name, tick the declaration and enter the 6-digit OTP.'
       : 'Enter the 6-digit OTP sent to your guardian.'
@@ -72,13 +80,22 @@ const Consent = () => {
   }
   const detailField = (name) => ({ ...field(name), onChange: handleDetailsChange })
 
-  // TODO: send and check the guardian's OTP through the API.
-  const handleSubmit = () => {
-    const method = isAdult ? 'Given by student' : 'OTP verified'
-    const approvedOn = formatShortDate(new Date())
-    dispatch(saveSection({ section: 'consent', values: { ...values, method, approvedOn } }))
-    dispatch(completeStep(1))
-    navigate('/student/about-you')
+  const handleSendCode = async () => {
+    const sentTo = mobileDigits(values.guardianMobile)
+    const { error } = await sendGuardianOtp({ mobile: sentTo })
+    if (error) return
+    setOtp('')
+    setCodeSentTo(sentTo)
+    resend.restart(RESEND_WAIT)
+  }
+
+  const handleSubmit = async () => {
+    await saveConsent({
+      ...fromConsent(values),
+      ...(isAdult ? { selfConsent: hasAgreed } : { otp }),
+      ...(isSharedPhone && { typedName: typedName.trim(), declaration: hasGuardianAgreed }),
+    }).unwrap()
+    navigate(getPathAfterSaving(status, '/student/about-you'))
   }
 
   const guardianMobile = isMobile(values.guardianMobile) ? formatMobile(values.guardianMobile) : ''
@@ -125,7 +142,7 @@ const Consent = () => {
         <FormSelect
           {...detailField('relationship')}
           label="Relationship"
-          options={relationships}
+          options={Object.keys(relationshipCodes)}
           placeholder="Choose…"
           required
         />
@@ -192,15 +209,22 @@ const Consent = () => {
           )}
 
           <div className="flex flex-col gap-2">
-            <OtpInput label={`OTP sent to ${otpRecipient}`} value={otp} onChange={setOtp} />
-            {!isSharedPhone && (
-              <div className="flex flex-wrap items-center justify-between gap-x-3 text-[13px] text-student-muted">
-                <span>We also sent your guardian this consent text by SMS.</span>
-                <Button variant="link" className="font-normal" onClick={() => setOtp('')}>
-                  Resend OTP
+            <OtpInput
+              label={`OTP ${isCodeSent ? 'sent to' : 'for'} ${otpRecipient}`}
+              value={otp}
+              onChange={setOtp}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-x-3 text-[13px] text-student-muted">
+              <span role="status">{isCodeSent && 'The code works for 5 minutes.'}</span>
+              {isCodeSent && resend.remaining > 0 ? (
+                <span>Resend in {resend.label}</span>
+              ) : (
+                <Button variant="link" disabled={!hasDetails || sending.isLoading} onClick={handleSendCode}>
+                  {isCodeSent ? 'Resend OTP' : 'Send OTP'}
                 </Button>
-              </div>
-            )}
+              )}
+            </div>
+            <ErrorNotice error={sending.error} />
           </div>
 
           {!isSharedPhone && <SmallText>Steps 2–7 open as soon as the OTP is verified.</SmallText>}

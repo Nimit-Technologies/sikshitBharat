@@ -2,6 +2,10 @@ export const toNumber = (value) => Number(String(value).replace(/[^\d.]/g, '')) 
 
 export const formatRupees = (amount) => `₹${amount.toLocaleString('en-IN')}`
 
+// The API counts money in paise.
+export const toPaise = (rupees) => Math.round(toNumber(rupees) * 100)
+export const formatPaise = (paise) => formatRupees(paise / 100)
+
 export const DATE_ERROR = 'Enter a real date as DD/MM/YYYY.'
 
 // Reads DD/MM/YYYY. Returns null for anything that is not a real date.
@@ -14,12 +18,27 @@ export const parseDate = (value) => {
   return date.getMonth() === month - 1 && date.getDate() === day ? date : null
 }
 
-// "12/03/2009" → "12 Mar 2009". Text that is not a real date is returned as typed.
-export const formatDate = (value) =>
-  parseDate(value)?.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) ?? value
+// The API sends and expects dates as "2009-03-12", with or without a time.
+export const toIsoDate = (value) => value.trim().split('/').reverse().join('-')
+export const fromIsoDate = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '')
 
-// "29 Dec"
-export const formatShortDate = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+const formatIso = (iso, options) =>
+  iso ? new Date(iso).toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', ...options }) : ''
+
+// "29 Dec", "29 Dec 2026", "Dec 2026" and "December 2026"
+export const formatDay = (iso) => formatIso(iso, { day: 'numeric', month: 'short' })
+export const formatDate = (iso) => formatIso(iso, { day: 'numeric', month: 'short', year: 'numeric' })
+export const formatShortMonth = (iso) => formatIso(iso, { month: 'short', year: 'numeric' })
+export const formatMonth = (iso) => formatIso(iso, { month: 'long', year: 'numeric' })
+
+// "Mar 2025" → "2025-03". Board results come out in one month, so the options are fixed.
+export const toIsoMonth = (label) => `${label.slice(-4)}-03`
+
+// The Indian academic year starts in April: "2026-27".
+export const getAcademicYear = (today = new Date()) => {
+  const start = today.getFullYear() - (today.getMonth() < 3 ? 1 : 0)
+  return `${start}-${String(start + 1).slice(-2)}`
+}
 
 // Returns null for anything that is not a real date in the past.
 export const getAge = (dateOfBirth, today = new Date()) => {

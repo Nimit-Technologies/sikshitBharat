@@ -1,25 +1,32 @@
 import { useState } from 'react'
-import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
-import { Button, Notice, ScreenCard } from '@/shared/components/common'
+import { Button, ErrorNotice, Notice, ScreenCard } from '@/shared/components/common'
 import { FormInput, OtpInput } from '@/shared/components/form'
 import useAccount from '@/features/auth/hooks/useAccount'
 import useCountdown from '@/features/auth/hooks/useCountdown'
-import { formatMobile, isMobile, isOtpComplete, MOBILE_ERROR } from '@/shared/lib/mobile'
-import { saveAccount } from '@/features/auth/slice'
+import { formatMobile, isMobile, isOtpComplete, MOBILE_ERROR, mobileDigits } from '@/shared/lib/mobile'
 
 // Seconds.
 const CODE_EXPIRY = 300
 const RESEND_WAIT = 30
 
-const CodeEntry = ({ mobile, code, onChange }) => {
+const CodeEntry = ({ mobile, code, onChange, onResend }) => {
   const expiry = useCountdown(CODE_EXPIRY)
   const resend = useCountdown(RESEND_WAIT)
 
-  const handleResend = () => {
-    onChange('')
-    expiry.restart()
+  const [error, setError] = useState(null)
+
+  const handleResend = async () => {
+    // Restarted first, so a second click cannot send another code.
     resend.restart()
+    setError(null)
+    try {
+      await onResend()
+      onChange('')
+      expiry.restart()
+    } catch (err) {
+      setError(err)
+    }
   }
 
   return (
@@ -40,28 +47,30 @@ const CodeEntry = ({ mobile, code, onChange }) => {
         )}
       </div>
 
+      <ErrorNotice error={error} />
       <Notice tone="warning">Wrong code? After 5 wrong tries, wait 15 minutes.</Notice>
     </>
   )
 }
 
-// `nextPath` is where the role continues once the number is verified; `mobileHint` is its advice on which number to use.
-const VerifyMobile = ({ nextPath, mobileHint }) => {
+// `onSendCode(mobile)` and `onVerify({ mobile, otp })` are the role's API calls; `onVerify` returns the
+// path to continue to. `mobileHint` is the role's advice on which number to use.
+const VerifyMobile = ({ initialMobile = '', mobileHint, onSendCode, onVerify }) => {
   const navigate = useNavigate()
-  const dispatch = useDispatch()
   const account = useAccount()
-  const [mobile, setMobile] = useState(account.mobile)
+  const [mobile, setMobile] = useState(initialMobile)
   const [isCodeSent, setIsCodeSent] = useState(false)
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
 
-  // TODO: send and check the code through the API.
-  const handleSubmit = () => {
+  const sendCode = () => onSendCode(mobileDigits(mobile))
+
+  const handleSubmit = async () => {
     if (isCodeSent) {
-      dispatch(saveAccount({ mobile }))
-      navigate(nextPath)
+      navigate(await onVerify({ mobile: mobileDigits(mobile), otp: code }))
     } else if (isMobile(mobile)) {
       setError('')
+      await sendCode()
       setIsCodeSent(true)
     } else {
       setError(MOBILE_ERROR)
@@ -113,7 +122,7 @@ const VerifyMobile = ({ nextPath, mobileHint }) => {
         />
       </div>
 
-      {isCodeSent && <CodeEntry mobile={mobile} code={code} onChange={setCode} />}
+      {isCodeSent && <CodeEntry mobile={mobile} code={code} onChange={setCode} onResend={sendCode} />}
     </ScreenCard>
   )
 }

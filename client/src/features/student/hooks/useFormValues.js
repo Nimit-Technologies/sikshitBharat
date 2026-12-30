@@ -5,7 +5,12 @@ import { useState } from 'react'
 export default function useFormValues(initialValues) {
   const [values, setValues] = useState(initialValues)
 
-  const setValue = (name, value) => setValues((previous) => ({ ...previous, [name]: value }))
+  // Like React's own setters, takes a value or a function of the previous one.
+  const setValue = (name, value) =>
+    setValues((previous) => ({
+      ...previous,
+      [name]: typeof value === 'function' ? value(previous[name]) : value,
+    }))
 
   const handleChange = ({ target }) =>
     setValue(target.name, target.type === 'checkbox' ? target.checked : target.value)

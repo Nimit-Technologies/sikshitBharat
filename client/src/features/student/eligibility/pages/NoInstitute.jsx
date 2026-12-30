@@ -5,7 +5,7 @@ import EligibilitySummary from '@/features/student/eligibility/components/eligib
 import { Button, Notice, ScreenCard } from '@/shared/components/common'
 import { PillGroup } from '@/features/student/components/form'
 import { hasAnswers } from '@/features/student/lib/eligibility'
-import { saveSection, selectStudent } from '@/features/student/slice'
+import { selectStudent, setWantsWaitlist } from '@/features/student/slice'
 
 const REQUEST = 'Sign up and request my institute'
 const NOTIFY = 'Tell me when one is added'
@@ -13,22 +13,22 @@ const NOTIFY = 'Tell me when one is added'
 const NoInstitute = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
-  const { eligibility } = useSelector(selectStudent)
+  const { answers } = useSelector(selectStudent)
   const [choice, setChoice] = useState(REQUEST)
 
   // Both choices need an account, so we know who to contact.
   const handleContinue = () => {
-    dispatch(saveSection({ section: 'eligibility', values: { isWaitlisted: choice === NOTIFY } }))
+    dispatch(setWantsWaitlist(choice === NOTIFY))
     navigate('/student/sign-in', { state: { isEligible: true } })
   }
 
   // Opened by its address, without doing the check first.
-  if (!hasAnswers(eligibility)) return <Navigate to="/student/eligibility" replace />
+  if (!hasAnswers(answers)) return <Navigate to="/student/eligibility" replace />
 
   return (
     <ScreenCard
       title="You’re eligible, but we have no institute near you yet"
-      description={`There is no approved ${eligibility.exam} institute in ${eligibility.state} right now.`}
+      description={`There is no approved ${answers.exam} institute in ${answers.state} right now.`}
       actions={
         <>
           <Button to="/student/eligibility" variant="text">
@@ -38,7 +38,7 @@ const NoInstitute = () => {
         </>
       }
     >
-      <EligibilitySummary title="Your answers" answers={eligibility} />
+      <EligibilitySummary title="Your answers" answers={answers} />
 
       <PillGroup
         label="What would you like to do?"

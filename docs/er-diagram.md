@@ -35,9 +35,9 @@ Related: [student-flow.md](student-flow.md) (flow), [student-screens.md](student
   - Per-year snapshots: student type, drop years, income band.
   - Links to `EligibilityCheck` and the chosen `Batch`.
   - `applicationNo` (e.g. SB-2026-00142) is display only.
-- **Consent** (1:1) – types SELF (18+), GUARDIAN, GUARDIAN_SHARED_PHONE; methods OTP and shared-phone declaration. `verifierConfirmedAt` is required for shared phone.
+- **Consent** (1:1) – types SELF (18+), GUARDIAN, GUARDIAN_SHARED_PHONE; methods OTP and shared-phone declaration (empty for SELF). `verifierConfirmedAt` is required for shared phone.
 - **Education** (1:1) – school, Class 10 details, Class 12 details (droppers). Own school Address.
-- **FeeComponent** – many per application. `kind` COST or DEDUCTION. Course fee is copied from Batch (read-only). Optional proof Document.
+- **FeeComponent** – many per application. `kind` COST or DEDUCTION. Course fee is copied from Batch (read-only). Optional proof Document. An OTHER deduction has a `label`.
 - **Document** – uploads and DigiLocker files. `sha256` (indexed), income proof fields, `issueDate` must be after the admin cut-off.
 - **InstituteRequest** – request for an institute not yet in the catalogue, with proof and a fee the verifier checks.
 - **ExamSwitchRequest** – request to move to another exam and batch, decided by an admin.
@@ -69,6 +69,7 @@ Institute → Course (exam, duration) → Batch (dates, mode, seats, fee) → In
 
 - **EligibilitySetting** – per-exam rules: max income (default 3 lakh), min Class 10 % (60; NEET 70), max drop years (1), income-certificate cut-off date. Null exam = default row.
 - **AuditLog** – actor, action, entity, before/after JSON.
+- **OtpThrottle** – per mobile number: last code sent, wrong tries and lock time. Not linked to anything.
 - **Outbox** – reliable async queue for emails and notifications (attempts, status).
 
 ## 7. Main flows

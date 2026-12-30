@@ -1,34 +1,30 @@
 import { useState } from 'react'
-import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { Button, ScreenCard } from '@/shared/components/common'
 import { Badge, Panel, PanelRow } from '@/features/student/components/common'
 import { FormTextarea } from '@/features/student/components/form'
-import { institute } from '@/features/student/data/sampleStudent'
-import { getCourse, getMarksBand, isPhotoShown } from '@/features/student/application/lib/application'
+import { getCourseLabel, getMarksBand, isPhotoShown } from '@/features/student/application/lib/application'
 import { getPublicName } from '@/features/student/lib/format'
 import useStudent from '@/features/student/hooks/useStudent'
-import { completeStep, saveSection } from '@/features/student/slice'
+import { useSaveStoryMutation } from '@/features/student/api'
+import { getPathAfterSaving } from '@/features/student/lib/paths'
 
 const MIN_LENGTH = 100
 const MAX_LENGTH = 500
 
 const Story = () => {
   const navigate = useNavigate()
-  const dispatch = useDispatch()
-  const { eligibility, consent, about, courseFee, story } = useStudent()
-  const [text, setText] = useState(story.text)
+  const { application, eligibility, consent, about, school, courseFee, story, status } = useStudent()
+  const [text, setText] = useState(story)
+  const [saveStory] = useSaveStoryMutation()
 
   const length = text.trim().length
   const hasPhoto = isPhotoShown(consent)
-  const course = getCourse(courseFee.courseId)
-  const courseLabel =
-    courseFee.requestedInstitute || (course && `${institute.name} · ${eligibility.exam} ${course.name}`)
+  const courseLabel = courseFee.requestedInstitute || getCourseLabel(application.batch)
 
-  const handleSubmit = () => {
-    dispatch(saveSection({ section: 'story', values: { text: text.trim() } }))
-    dispatch(completeStep(6))
-    navigate('/student/review')
+  const handleSubmit = async () => {
+    await saveStory({ story: text.trim() }).unwrap()
+    navigate(getPathAfterSaving(status, '/student/review'))
   }
 
   return (
@@ -74,7 +70,7 @@ const Story = () => {
             </div>
             <div>{[eligibility.exam, courseLabel].filter(Boolean).join(' · ')}</div>
             <div>
-              Class 10: {getMarksBand(eligibility.class10)} · Family income: {eligibility.income}
+              Class 10: {getMarksBand(school.class10)} · Family income: {eligibility.income}
             </div>
             <div className="text-student-muted">Need and amount left appear after verification.</div>
           </div>

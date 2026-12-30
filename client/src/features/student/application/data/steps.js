@@ -1,5 +1,3 @@
-export const ACADEMIC_YEAR = '2026-27'
-
 export const applicationSteps = [
   { id: 1, label: 'Guardian and consent', path: '/student/consent' },
   { id: 2, label: 'About you', path: '/student/about-you' },

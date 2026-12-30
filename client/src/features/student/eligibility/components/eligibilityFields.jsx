@@ -2,7 +2,7 @@ import { Badge, Panel } from '@/features/student/components/common'
 import { FormInput } from '@/shared/components/form'
 import { FieldGrid, FormSelect, PillGroup } from '@/features/student/components/form'
 import {
-  classes,
+  classCodes,
   exams,
   incomeBands,
   passingYears,
@@ -41,7 +41,7 @@ const EligibilityFields = ({
     <fieldset disabled={isReadOnly} className="flex min-w-0 flex-col gap-[18px]">
       <PillGroup
         label="Your class (this academic year)"
-        options={classes}
+        options={Object.keys(classCodes)}
         value={values.studentClass}
         onChange={(value) => setValue('studentClass', value)}
       />
