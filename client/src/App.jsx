@@ -45,6 +45,25 @@ const MonthlyUpdate = lazy(() => import('@/features/student/dashboard/pages/Mont
 const ExamResult = lazy(() => import('@/features/student/dashboard/pages/ExamResult'))
 const Funding = lazy(() => import('@/features/student/dashboard/pages/Funding'))
 
+const AdminLayout = lazy(() => import('@/features/admin/layout/adminLayout'))
+const AdminOverview = lazy(() => import('@/features/admin/pages/student/overView/Overview'))
+const AdminStudentList = lazy(() => import('@/features/admin/pages/student/studentList/StudentList'))
+const AdminStudentProfile = lazy(
+  () => import('@/features/admin/pages/student/studentList/profile/StudentProfile'),
+)
+const AdminChangeRequests = lazy(() => import('@/features/admin/pages/student/changeRequest/ChangeRequests'))
+const AdminChangeRequestDetail = lazy(
+  () => import('@/features/admin/pages/student/changeRequest/ChangeRequestDetail'),
+)
+const AdminProgressReview = lazy(() => import('@/features/admin/pages/student/progressReview/ProgressReview'))
+const AdminProgressReviewDetail = lazy(
+  () => import('@/features/admin/pages/student/progressReview/ProgressReviewDetail'),
+)
+const AdminDropouts = lazy(() => import('@/features/admin/pages/student/dropouts/Dropouts'))
+const AdminDropoutDetail = lazy(() => import('@/features/admin/pages/student/dropouts/DropoutDetail'))
+const AdminSponsors = lazy(() => import('@/features/admin/pages/student/sponsors/Sponsors'))
+const AdminSponsorDetail = lazy(() => import('@/features/admin/pages/student/sponsors/SponsorDetail'))
+
 // Every route of the app. Screen numbers match docs/student-screens.md.
 // Titles and steps of the student screens are in features/student/data/screens.js.
 const App = () => {
@@ -122,6 +141,22 @@ const App = () => {
               <Route path="exam-result" element={<ExamResult />} />
               <Route path="funding" element={<Funding />} />
             </Route>
+          </Route>
+
+          {/* Admin dashboard, without the website header. Dummy data for now; the admin role
+              check comes with the admin API. */}
+          <Route path="/admin-dashboard" element={<AdminLayout />}>
+            <Route index element={<AdminOverview />} />
+            <Route path="students" element={<AdminStudentList />} />
+            <Route path="students/:studentId" element={<AdminStudentProfile />} />
+            <Route path="change-requests" element={<AdminChangeRequests />} />
+            <Route path="change-requests/:requestId" element={<AdminChangeRequestDetail />} />
+            <Route path="progress-review" element={<AdminProgressReview />} />
+            <Route path="progress-review/:studentId" element={<AdminProgressReviewDetail />} />
+            <Route path="dropouts" element={<AdminDropouts />} />
+            <Route path="dropouts/:studentId" element={<AdminDropoutDetail />} />
+            <Route path="sponsors" element={<AdminSponsors />} />
+            <Route path="sponsors/:studentId" element={<AdminSponsorDetail />} />
           </Route>
         </Routes>
       </Suspense>
