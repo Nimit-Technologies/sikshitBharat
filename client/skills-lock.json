@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "react-design-patterns": {
+      "commit": "4c4ad65db183ec13e298996f6f70e6befc218020",
+      "computedHash": "7e9a74f09c4d38f8f07d341ffc73ef5ff652517bd77cee1592e5fcd95a2b0bc3",
+      "skillPath": "react-design-patterns/SKILL.md",
+      "source": "b4r7x/agent-skills",
+      "sourceType": "github"
+    },
+    "stageshow": {
+      "commit": "299140fafd08df55a9c234e610c3f64af3f45531",
+      "computedHash": "faaf72b41c206b98da5788093eb07fcdceb80dee90b5dc6dd921048196279474",
+      "skillPath": "stageshow/SKILL.md",
+      "source": "benjitaylor/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

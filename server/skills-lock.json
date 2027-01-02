@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "backend-patterns": {
+      "commit": "b5aa19e15c8fd370319ea22f8d1104d42aa0af34",
+      "computedHash": "e39330205cf49940fb809109a690b87afbbca5d2e86269267abb8416d2093c15",
+      "skillPath": "skills/backend-patterns/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
