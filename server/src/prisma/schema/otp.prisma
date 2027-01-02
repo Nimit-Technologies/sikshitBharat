@@ -1,0 +1,8 @@
+// Limits on sending and guessing OTP codes, per mobile number. The codes themselves live at MSG91.
+model OtpThrottle {
+  mobile      String    @id // 10 digits
+  lastSentAt  DateTime?
+  attempts    Int       @default(0) // since the last correct code or lock
+  lockedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
+}

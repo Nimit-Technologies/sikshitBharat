@@ -1,37 +1,55 @@
-import { institute } from '@/features/student/data/sampleStudent'
 import { photoChoices } from '@/features/student/data/options'
-import { toNumber } from '@/features/student/lib/format'
+import { formatShortMonth, toNumber } from '@/features/student/lib/format'
 
 const sum = (rows) => rows.reduce((total, row) => total + toNumber(row.amount), 0)
 
-export const getCourse = (courseId) => institute.courses.find((course) => course.id === courseId)
+const modes = { CLASSROOM: 'Classroom', ONLINE: 'Online', HYBRID: 'Hybrid' }
 
-// "Jan 2027 – May 2027 · Kankarbagh · Classroom" → "Jan 2027 batch"
-export const getBatchLabel = (batch) => (batch ? `${batch.split(' – ')[0]} batch` : '')
+// "Jan 2027 – May 2027 · Kankarbagh · Classroom"
+export const getBatchDetails = ({ startDate, endDate, branch, mode }) =>
+  [`${formatShortMonth(startDate)} – ${formatShortMonth(endDate)}`, branch, modes[mode]]
+    .filter(Boolean)
+    .join(' · ')
+
+// "Jan 2027 batch"
+export const getBatchLabel = (batch) => (batch ? `${formatShortMonth(batch.startDate)} batch` : '')
+
+// "Aim Academy · NEET 2027 Target", from the application's batch.
+export const getCourseLabel = (batch) =>
+  batch ? `${batch.course.institute.name} · ${batch.course.exam} ${batch.course.name}` : ''
+
+// The institute, course and batch for a batch id, from GET /institutes. Empty when it is not listed.
+export const findBatch = (institutes, batchId) => {
+  for (const institute of institutes) {
+    for (const course of institute.courses) {
+      const batch = course.batches.find(({ id }) => id === batchId)
+      if (batch) return { institute, course, batch }
+    }
+  }
+  return {}
+}
 
 export const isPhotoShown = ({ photo }) => photo === photoChoices[0]
 
 // Input props for an amount in rupees, such as "1,80,000".
 export const amountProps = { inputMode: 'numeric', pattern: '[0-9,]+', title: 'Numbers only' }
 
-export const getRequestedNeed = ({ courseId, costs, deductions }) =>
-  Math.max(0, (getCourse(courseId)?.fee ?? 0) + sum(costs) - sum(deductions))
+// In rupees. `courseFee` is the fee of the chosen batch.
+export const getRequestedNeed = ({ courseFee, costs, deductions }) =>
+  Math.max(0, courseFee + sum(costs) - sum(deductions))
 
 export const getRequiredDocuments = ({ studentClass }) => [
-  'class10',
-  'aadhaar',
-  'income',
-  'schoolId',
-  'bonafide',
-  'photo',
-  ...(studentClass === 'Dropper' ? ['class12'] : []),
+  'CLASS10_MARKSHEET',
+  'AADHAAR_MASKED',
+  'INCOME_PROOF',
+  'SCHOOL_ID',
+  'BONAFIDE',
+  'PHOTO',
+  ...(studentClass === 'Dropper' ? ['CLASS12_MARKSHEET'] : []),
 ]
 
-// Class 10 needs no upload once it has been fetched from DigiLocker.
-export const getMissingDocuments = (eligibility, files) =>
-  getRequiredDocuments(eligibility).filter(
-    (key) => !files[key] && !(key === 'class10' && eligibility.digilocker),
-  )
+export const getMissingDocuments = (eligibility, documents) =>
+  getRequiredDocuments(eligibility).filter((type) => !documents.some((document) => document.type === type))
 
 // Sponsors see a ten-point band, never the exact marks.
 export const getMarksBand = (percentage) => {

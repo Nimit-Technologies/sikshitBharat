@@ -1,44 +1,45 @@
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { Button, ScreenCard } from '@/shared/components/common'
 import { PanelRow, SectionHeading } from '@/features/student/components/common'
 import { FormInput } from '@/shared/components/form'
 import { FieldGrid, FormSelect, PillGroup } from '@/features/student/components/form'
-import { casteCategories, districts, genders } from '@/features/student/data/options'
-import useAccount from '@/features/auth/hooks/useAccount'
+import { casteCodes, genderCodes } from '@/features/student/data/options'
+import { useSaveAboutMutation } from '@/features/student/api'
 import useStudent from '@/features/student/hooks/useStudent'
 import useFormValues from '@/features/student/hooks/useFormValues'
 import { formatMobile, isMobile, MOBILE_ERROR, mobileDigits } from '@/shared/lib/mobile'
-import { completeStep, saveSection } from '@/features/student/slice'
+import { fromAbout } from '@/features/student/lib/mappers'
+import { getPathAfterSaving } from '@/features/student/lib/paths'
+import { selectStudent, setUnfinishedAbout } from '@/features/student/slice'
 
-const getAlternateMobileError = (value, account, consent) => {
+const getAlternateMobileError = (value, mobile, consent) => {
   if (!value) return ''
   if (!isMobile(value)) return MOBILE_ERROR
 
-  const taken = [account.mobile, consent.guardianMobile].map(mobileDigits)
+  const taken = [mobile, consent.guardianMobile].map(mobileDigits)
   return taken.includes(mobileDigits(value)) ? 'This number is already used by you or your guardian.' : ''
 }
 
 const AboutYou = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
-  const account = useAccount()
-  const { eligibility, consent, about } = useStudent()
-  const { values, field, choiceField } = useFormValues(about)
+  const { eligibility, consent, about, mobile, email, status } = useStudent()
+  const { unfinishedAbout } = useSelector(selectStudent)
+  const { values, field, choiceField } = useFormValues(unfinishedAbout ?? about)
+  const [saveAbout] = useSaveAboutMutation()
 
-  const alternateMobileError = getAlternateMobileError(values.alternateMobile, account, consent)
+  const alternateMobileError = getAlternateMobileError(values.alternateMobile, mobile, consent)
 
-  const save = () => dispatch(saveSection({ section: 'about', values }))
-
-  const handleSubmit = () => {
-    if (alternateMobileError) return
-    save()
-    dispatch(completeStep(2))
-    navigate('/student/school')
+  const handleSubmit = async () => {
+    await saveAbout(fromAbout(values)).unwrap()
+    dispatch(setUnfinishedAbout(null))
+    navigate(getPathAfterSaving(status, '/student/school'))
   }
 
+  // The server only takes a complete step, so a half-filled one waits in this browser tab.
   const handleSaveDraft = () => {
-    save()
+    dispatch(setUnfinishedAbout(values))
     navigate('/student/application')
   }
 
@@ -47,7 +48,7 @@ const AboutYou = () => {
       title="About you"
       description="Use your name exactly as on your Class 10 certificate. Only your state and district are shown to sponsors."
       onSubmit={handleSubmit}
-      blockedReason={values.gender ? '' : 'Choose a gender.'}
+      blockedReason={values.gender ? alternateMobileError : 'Choose a gender.'}
       actions={
         <>
           <Button variant="text" onClick={handleSaveDraft}>
@@ -72,13 +73,13 @@ const AboutYou = () => {
         />
       </FieldGrid>
 
-      <PillGroup label="Gender" options={genders} {...choiceField('gender')} />
+      <PillGroup label="Gender" options={Object.keys(genderCodes)} {...choiceField('gender')} />
 
       <FieldGrid>
         <FormSelect
           {...field('caste')}
           label="Caste category (optional)"
-          options={casteCategories}
+          options={Object.keys(casteCodes)}
           placeholder="Choose…"
         />
         <FormInput
@@ -110,17 +111,11 @@ const AboutYou = () => {
         <FormInput
           name="mobile"
           label="Mobile number"
-          value={formatMobile(account.mobile)}
+          value={formatMobile(mobile)}
           readOnly
           hint="Verified by OTP at sign-up."
         />
-        <FormInput
-          name="email"
-          label="Email"
-          value={account.email}
-          readOnly
-          hint="From your Google sign-in."
-        />
+        <FormInput name="email" label="Email" value={email} readOnly hint="From your Google sign-in." />
       </FieldGrid>
 
       <FormInput
@@ -149,13 +144,7 @@ const AboutYou = () => {
           readOnly
           hint="From your eligibility check."
         />
-        <FormSelect
-          {...field('district')}
-          label="District"
-          options={districts}
-          placeholder="Choose…"
-          required
-        />
+        <FormInput {...field('district')} label="District" required />
         <FormInput {...field('city')} label="City / town / village" required />
       </FieldGrid>
 

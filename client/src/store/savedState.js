@@ -1,8 +1,8 @@
-// Unsaved work (the account and the student's draft) waits in this browser tab, so a refresh or
-// Google's page load does not lose it. sessionStorage, not localStorage: phones are often shared,
-// and this data must not stay behind when the tab is closed.
+// Work the server does not have yet (such as the eligibility answers given before signing up) waits in
+// this browser tab, so a refresh or Google's page load does not lose it. sessionStorage, not
+// localStorage: phones are often shared, and this data must not stay behind when the tab is closed.
 // Change the number when the shape of the state changes, so an old copy is ignored.
-const KEY = 'sikshit-state-1'
+const KEY = 'sikshit-state-2'
 
 export const loadState = () => {
   try {

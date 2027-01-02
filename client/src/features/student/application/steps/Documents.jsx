@@ -1,71 +1,43 @@
-import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { Button, Notice, ScreenCard, SmallText } from '@/shared/components/common'
 import { Badge, DigilockerButton, Panel } from '@/features/student/components/common'
-import { FormInput } from '@/shared/components/form'
-import { UploadControl } from '@/features/student/components/form'
+import DocumentUpload, {
+  DocumentRow,
+  UploadStatus,
+} from '@/features/student/application/components/documentUpload'
 import { getMissingDocuments } from '@/features/student/application/lib/application'
-import { formatDate, formatRupees, toNumber } from '@/features/student/lib/format'
-import { completeStep, saveSection, selectStudent } from '@/features/student/slice'
+import { documentLabels } from '@/features/student/data/documents'
+import useStudent from '@/features/student/hooks/useStudent'
+import { formatDate, formatPaise } from '@/features/student/lib/format'
+import { toIncomeProof } from '@/features/student/lib/mappers'
+import { getPathAfterSaving } from '@/features/student/lib/paths'
 
-const UploadStatus = ({ isUploaded, isOptional }) => {
-  if (isUploaded) return <Badge tone="success">Uploaded</Badge>
-  return isOptional ? <Badge>Optional</Badge> : <Badge tone="warning">Missing</Badge>
-}
-
-const DocumentRow = ({ title, numberLabel, number, onNumberChange, detail, status, action, id }) => (
-  <div className="grid grid-cols-1 gap-2 border-b border-gray-100 py-3 sm:grid-cols-[1.3fr_1.4fr_auto] sm:items-end sm:gap-4">
-    <div className="text-sm font-medium sm:pb-2.5">{title}</div>
-
-    {numberLabel ? (
-      <FormInput name={`${id}Number`} label={numberLabel} value={number} onChange={onNumberChange} />
-    ) : (
-      <SmallText>{detail}</SmallText>
-    )}
-
-    <div className="flex flex-wrap items-center gap-2.5 sm:pb-2.5">
-      {status}
-      {action}
-    </div>
-  </div>
-)
+const lastFourProps = { inputMode: 'numeric', maxLength: 4, placeholder: 'Last 4 digits only' }
 
 const Documents = () => {
   const navigate = useNavigate()
-  const dispatch = useDispatch()
-  const { eligibility, school, documents } = useSelector(selectStudent)
-  const { files, numbers, income } = documents
-  const missing = getMissingDocuments(eligibility, files)
+  const { application, eligibility, status, canEdit } = useStudent()
+  const { documents, student } = application
+  const missing = getMissingDocuments(eligibility, documents)
+  const find = (type) => documents.find((document) => document.type === type)
+  const incomeProof = find('INCOME_PROOF')
 
-  const save = (values) => dispatch(saveSection({ section: 'documents', values }))
-
-  // TODO: fetch the documents from DigiLocker through the API.
-  const handleFetch = () => save({ isDigilockerFetched: true })
-
-  const handleContinue = () => {
-    if (missing.length === 0) dispatch(completeStep(5))
-    navigate('/student/story')
+  const getIncomeDetail = () => {
+    if (!incomeProof) return ''
+    if (!incomeProof.annualIncome) return 'Uploaded. Its details are still missing.'
+    return `${toIncomeProof(incomeProof).type} · ${formatPaise(incomeProof.annualIncome)} · issued ${formatDate(incomeProof.issueDate)}`
   }
 
-  const renderRow = ({ id, title, numberLabel, detail, isOptional, accept }) => {
+  const renderUpload = (type, props) => {
+    const document = find(type)
     return (
-      <DocumentRow
-        key={id}
-        id={id}
-        title={title}
-        numberLabel={numberLabel}
-        number={numbers[id] ?? ''}
-        onNumberChange={(event) => save({ numbers: { ...numbers, [id]: event.target.value } })}
-        detail={detail}
-        status={<UploadStatus isUploaded={Boolean(files[id])} isOptional={isOptional} />}
-        action={
-          <UploadControl
-            layout="link"
-            accept={accept}
-            label={files[id] ? 'Replace' : 'Upload'}
-            onSelect={(file) => save({ files: { ...files, [id]: file.name } })}
-          />
-        }
+      <DocumentUpload
+        key={type}
+        type={type}
+        document={document}
+        isDisabled={!canEdit(type)}
+        initialNumber={document?.certificateNo ?? ''}
+        {...props}
       />
     )
   }
@@ -73,83 +45,65 @@ const Documents = () => {
   return (
     <ScreenCard
       title="Upload your documents"
-      description="PDF, JPG or PNG, up to 5 MB each. Documents from DigiLocker don’t need uploading."
+      description="PDF, JPG or PNG, up to 5 MB each."
       actions={
         <>
           <Button to="/student/course-fee" variant="text">
             Back
           </Button>
-          <Button onClick={handleContinue}>
+          <Button onClick={() => navigate(getPathAfterSaving(status, '/student/story'))}>
             Continue{missing.length > 0 && ` (${missing.length} missing)`}
           </Button>
         </>
       }
     >
-      <Panel
-        title="DigiLocker"
-        tone="muted"
-        aside={<DigilockerButton isFetched={documents.isDigilockerFetched} onFetch={handleFetch} />}
-      >
+      <Panel title="DigiLocker" tone="muted" aside={<DigilockerButton />}>
         <SmallText>
-          Fetch your masked Aadhaar and any certificates your state issues on DigiLocker (income, caste).
+          Soon you can fetch your masked Aadhaar and any certificates your state issues on DigiLocker. Until
+          then, please upload them below.
         </SmallText>
       </Panel>
 
       <Panel>
-        {eligibility.digilocker ? (
-          <DocumentRow
-            title="Class 10 marksheet / certificate"
-            detail={`Fetched in step 3 · ${school.class10Certificate}`}
-            status={<Badge tone="success">From DigiLocker</Badge>}
-          />
-        ) : (
-          renderRow({
-            id: 'class10',
-            title: 'Class 10 marksheet / certificate',
-            numberLabel: 'Certificate number',
-          })
-        )}
-
-        {renderRow({ id: 'aadhaar', title: 'Masked Aadhaar', numberLabel: 'Aadhaar last 4 digits' })}
+        {renderUpload('CLASS10_MARKSHEET', { numberLabel: 'Certificate number' })}
+        {renderUpload('AADHAAR_MASKED', {
+          numberLabel: 'Aadhaar last 4 digits',
+          numberName: 'aadhaarLast4',
+          initialNumber: student.aadhaarLast4 ?? '',
+          numberProps: lastFourProps,
+        })}
 
         <DocumentRow
-          title="Income proof"
-          detail={
-            files.income
-              ? `${income.type} · ${formatRupees(toNumber(income.amount))} · issued ${formatDate(income.issueDate)}`
-              : ''
-          }
-          status={<UploadStatus isUploaded={Boolean(files.income)} />}
+          title={documentLabels.INCOME_PROOF}
+          details={<SmallText>{getIncomeDetail()}</SmallText>}
+          status={<UploadStatus isUploaded={Boolean(incomeProof)} />}
           action={
-            <Button to="/student/income-proof" variant="link">
-              {files.income ? 'Replace' : 'Upload'}
-            </Button>
+            canEdit('INCOME_PROOF') && (
+              <Button to="/student/income-proof" variant="link">
+                {incomeProof ? 'Replace' : 'Upload'}
+              </Button>
+            )
           }
         />
 
-        {renderRow({ id: 'schoolId', title: 'School ID card', numberLabel: 'School ID number' })}
-        {renderRow({ id: 'bonafide', title: 'Bonafide certificate', numberLabel: 'Certificate number' })}
-        {renderRow({
-          id: 'photo',
-          title: 'Photo',
+        {renderUpload('SCHOOL_ID', { numberLabel: 'School ID number' })}
+        {renderUpload('BONAFIDE', { numberLabel: 'Certificate number' })}
+        {renderUpload('PHOTO', {
           detail: 'JPG or PNG · face clearly visible, plain background',
           accept: '.jpg,.jpeg,.png',
         })}
-        {renderRow({
-          id: 'caste',
-          title: 'Caste certificate',
-          numberLabel: 'Certificate number',
-          isOptional: true,
-        })}
+        {renderUpload('CASTE_CERTIFICATE', { numberLabel: 'Certificate number', isOptional: true })}
       </Panel>
 
       <Panel title="Droppers only" tone="dashed" aside={<Badge>Hidden for Class 11 and 12</Badge>}>
-        {renderRow({ id: 'class12', title: 'Class 12 marksheet', numberLabel: 'Certificate number' })}
+        {renderUpload('CLASS12_MARKSHEET', {
+          numberLabel: 'Certificate number',
+          isOptional: eligibility.studentClass !== 'Dropper',
+        })}
       </Panel>
 
       <Notice>
-        <strong>How to mask Aadhaar:</strong> cover the first 8 digits so only the last 4 show. Or fetch it
-        from DigiLocker, which masks it for you.
+        <strong>How to mask Aadhaar:</strong> cover the first 8 digits so only the last 4 show.
       </Notice>
     </ScreenCard>
   )

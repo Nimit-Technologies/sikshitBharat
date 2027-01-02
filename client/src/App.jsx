@@ -8,6 +8,7 @@ import SignedOutOnly from '@/features/auth/components/signedOutOnly'
 import useSessionOwner from '@/features/auth/hooks/useSessionOwner'
 import { privacyPolicy, terms } from '@/features/legal/data/legalText'
 import AuthLayout from '@/features/student/components/layout/authLayout'
+import StudentSession from '@/features/student/components/layout/studentSession'
 import DashboardLayout from '@/features/student/components/layout/dashboardLayout'
 import ApplicationLayout from '@/features/student/application/components/applicationLayout'
 
@@ -98,14 +99,16 @@ const App = () => {
               </Route>
 
               <Route element={<SignedInOnly redirectTo="/student/sign-in" />}>
-                <Route element={<AuthLayout width="md" />}>
-                  <Route path="verify-mobile" element={<StudentVerifyMobile />} />
-                </Route>
-                <Route element={<AuthLayout />}>
-                  <Route path="edit-answers" element={<EditAnswers />} />
-                </Route>
-                <Route element={<AuthLayout width="waitlist" />}>
-                  <Route path="waitlist" element={<Waitlist />} />
+                <Route element={<StudentSession />}>
+                  <Route element={<AuthLayout width="md" />}>
+                    <Route path="verify-mobile" element={<StudentVerifyMobile />} />
+                  </Route>
+                  <Route element={<AuthLayout />}>
+                    <Route path="edit-answers" element={<EditAnswers />} />
+                  </Route>
+                  <Route element={<AuthLayout width="waitlist" />}>
+                    <Route path="waitlist" element={<Waitlist />} />
+                  </Route>
                 </Route>
               </Route>
             </Route>
@@ -115,31 +118,33 @@ const App = () => {
 
           {/* The application and the dashboard: signed-in students only, without the website header. */}
           <Route path="/student" element={<SignedInOnly redirectTo="/student/sign-in" />}>
-            {/* Application steps (07–18) */}
-            <Route element={<ApplicationLayout />}>
-              <Route path="application" element={<MyApplication />} />
-              <Route path="draft-expired" element={<DraftExpired />} />
-              <Route path="consent" element={<Consent />} />
-              <Route path="about-you" element={<AboutYou />} />
-              <Route path="school" element={<School />} />
-              <Route path="course-fee" element={<CourseFee />} />
-              <Route path="request-institute" element={<RequestInstitute />} />
-              <Route path="documents" element={<Documents />} />
-              <Route path="income-proof" element={<IncomeProof />} />
-              <Route path="story" element={<Story />} />
-              <Route path="review" element={<Review />} />
-            </Route>
+            <Route element={<StudentSession />}>
+              {/* Application steps (07–18) */}
+              <Route element={<ApplicationLayout />}>
+                <Route path="application" element={<MyApplication />} />
+                <Route path="draft-expired" element={<DraftExpired />} />
+                <Route path="consent" element={<Consent />} />
+                <Route path="about-you" element={<AboutYou />} />
+                <Route path="school" element={<School />} />
+                <Route path="course-fee" element={<CourseFee />} />
+                <Route path="request-institute" element={<RequestInstitute />} />
+                <Route path="documents" element={<Documents />} />
+                <Route path="income-proof" element={<IncomeProof />} />
+                <Route path="story" element={<Story />} />
+                <Route path="review" element={<Review />} />
+              </Route>
 
-            {/* After submit (19–26) */}
-            <Route element={<DashboardLayout />}>
-              <Route path="info-requested" element={<InfoRequested />} />
-              <Route path="not-approved" element={<NotApproved />} />
-              <Route path="change-exam" element={<ChangeExam />} />
-              <Route path="home" element={<StudentHome />} />
-              <Route path="progress" element={<Progress />} />
-              <Route path="monthly-update" element={<MonthlyUpdate />} />
-              <Route path="exam-result" element={<ExamResult />} />
-              <Route path="funding" element={<Funding />} />
+              {/* After submit (19–26) */}
+              <Route element={<DashboardLayout />}>
+                <Route path="info-requested" element={<InfoRequested />} />
+                <Route path="not-approved" element={<NotApproved />} />
+                <Route path="change-exam" element={<ChangeExam />} />
+                <Route path="home" element={<StudentHome />} />
+                <Route path="progress" element={<Progress />} />
+                <Route path="monthly-update" element={<MonthlyUpdate />} />
+                <Route path="exam-result" element={<ExamResult />} />
+                <Route path="funding" element={<Funding />} />
+              </Route>
             </Route>
           </Route>
 

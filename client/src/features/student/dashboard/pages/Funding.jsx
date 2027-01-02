@@ -1,21 +1,79 @@
-import { useState } from 'react'
-import { useSelector } from 'react-redux'
-import { Button, ScreenCard, SmallText } from '@/shared/components/common'
+import { Button, ErrorNotice, ScreenCard, SmallText } from '@/shared/components/common'
 import { Badge, Panel, PanelRow, ProgressBar } from '@/features/student/components/common'
-import { funding } from '@/features/student/data/sampleStudent'
-import { formatRupees } from '@/features/student/lib/format'
-import { selectStudent } from '@/features/student/slice'
+import { useGetFundingQuery, useSendThankYouMutation } from '@/features/student/api'
+import useStudent from '@/features/student/hooks/useStudent'
+import { formatDay, formatPaise } from '@/features/student/lib/format'
+
+// Each note has its own request, so an error shows beside the note it belongs to.
+const ThankYouNote = ({ amount, createdAt, thankYouNote }) => {
+  const [sendThankYou, sending] = useSendThankYouMutation()
+  const title = `For ${formatPaise(amount)} received on ${formatDay(createdAt)}`
+
+  if (thankYouNote.status === 'SENT') {
+    return (
+      <PanelRow title={title} detail={`Sent on ${formatDay(thankYouNote.sentAt)}`}>
+        <Badge tone="success">Sent</Badge>
+      </PanelRow>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-2.5 rounded-[10px] border border-blue-200 bg-student-tint-soft px-4 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="text-sm font-semibold">{title}</div>
+        <Badge tone="info">Ready to send</Badge>
+      </div>
+
+      <blockquote className="rounded-lg border border-student-line bg-white px-3.5 py-3 text-sm leading-[1.55] text-gray-800">
+        “{thankYouNote.message}”
+      </blockquote>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="text-[13px] text-student-muted">
+          The message is set by Sikshit Bharat and cannot be edited.
+        </span>
+        <Button
+          className="min-h-11 w-full px-[18px] py-2.5 text-sm sm:w-auto desktop:min-h-0"
+          disabled={sending.isLoading}
+          onClick={() => sendThankYou(thankYouNote.id)}
+        >
+          Send thank you
+        </Button>
+      </div>
+      <ErrorNotice error={sending.error} />
+    </div>
+  )
+}
 
 const Funding = () => {
-  const { about, eligibility } = useSelector(selectStudent)
-  const [isSent, setIsSent] = useState(false)
-  const { verifiedNeed, funded } = funding
+  const { application } = useStudent()
+  const { data, isLoading, error } = useGetFundingQuery(undefined, { skip: !application })
 
+  // The need is known once a verifier has set it.
+  if (!data || data.verifiedNeed === null) {
+    const getText = () => {
+      if (isLoading) return 'Loading your funding…'
+      return error ? '' : 'Your funding shows here once a verifier has confirmed your fee need.'
+    }
+    return (
+      <ScreenCard
+        title="Your funding"
+        description="Money is paid directly to your institute, never to you."
+        actions={<Button to="/student/home">Back to home</Button>}
+      >
+        <SmallText>{getText()}</SmallText>
+        <ErrorNotice error={error} />
+      </ScreenCard>
+    )
+  }
+
+  const { verifiedNeed, fundedAmount, remaining, received } = data
   const totals = [
     { label: 'Verified need', amount: verifiedNeed },
-    { label: 'Funded', amount: funded },
-    { label: 'Remaining', amount: verifiedNeed - funded },
+    { label: 'Funded', amount: fundedAmount },
+    { label: 'Remaining', amount: remaining },
   ]
+  const withNote = received.filter(({ thankYouNote }) => thankYouNote)
 
   return (
     <ScreenCard
@@ -28,16 +86,18 @@ const Funding = () => {
           {totals.map(({ label, amount }) => (
             <div key={label} className="flex flex-col-reverse items-center justify-end gap-0.5 text-center">
               <dt className="text-[13px] text-student-muted">{label}</dt>
-              <dd className="text-[15px] font-bold min-[360px]:text-lg sm:text-xl">{formatRupees(amount)}</dd>
+              <dd className="text-[15px] font-bold min-[360px]:text-lg sm:text-xl">{formatPaise(amount)}</dd>
             </div>
           ))}
         </dl>
-        <ProgressBar label="Amount funded" value={funded} max={verifiedNeed} />
+        <ProgressBar label="Amount funded" value={fundedAmount} max={verifiedNeed} />
       </Panel>
 
       <Panel title="Funding received">
-        <PanelRow title="₹25,000 received" detail="4 Jan · from a sponsor" />
-        <PanelRow title="₹16,000 received" detail="18 Jan · from the general pool" />
+        {received.map(({ id, amount, createdAt }) => (
+          <PanelRow key={id} title={`${formatPaise(amount)} received`} detail={formatDay(createdAt)} />
+        ))}
+        {received.length === 0 && <SmallText>Nothing received yet.</SmallText>}
       </Panel>
 
       <Panel title="Thank-you notes">
@@ -45,42 +105,9 @@ const Funding = () => {
           For each amount you receive, Sikshit Bharat writes a short thank-you message. Read it and click
           Send. We deliver it to the donor for you.
         </SmallText>
-
-        {isSent ? (
-          <PanelRow title="For ₹25,000 received on 4 Jan" detail="Sent just now">
-            <Badge tone="success">Sent</Badge>
-          </PanelRow>
-        ) : (
-          <div className="flex flex-col gap-2.5 rounded-[10px] border border-blue-200 bg-student-tint-soft px-4 py-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="text-sm font-semibold">For ₹25,000 received on 4 Jan</div>
-              <Badge tone="info">Ready to send</Badge>
-            </div>
-
-            <blockquote className="rounded-lg border border-student-line bg-white px-3.5 py-3 text-sm leading-[1.55] text-gray-800">
-              “Thank you for supporting my {eligibility.exam} 2027 coaching. Your help means my family does
-              not have to worry about the fee, and I can focus on my studies. I will work hard to make you
-              proud. – {about.firstName}”
-            </blockquote>
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="text-[13px] text-student-muted">
-                The message is set by Sikshit Bharat and cannot be edited.
-              </span>
-              {/* TODO: send the note through the API. */}
-              <Button
-                className="min-h-11 w-full px-[18px] py-2.5 text-sm sm:w-auto desktop:min-h-0"
-                onClick={() => setIsSent(true)}
-              >
-                Send thank you
-              </Button>
-            </div>
-          </div>
-        )}
-
-        <PanelRow title="For ₹16,000 received on 18 Jan" detail="Sent on 20 Jan" hasDivider={false}>
-          <Badge tone="success">Sent</Badge>
-        </PanelRow>
+        {withNote.map((item) => (
+          <ThankYouNote key={item.id} {...item} />
+        ))}
       </Panel>
 
       <SmallText>

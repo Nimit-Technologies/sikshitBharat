@@ -1,23 +1,27 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { endSession } from '@/features/auth/slice'
-import { emptyDraft } from '@/features/student/data/emptyDraft'
+import { emptyAnswers } from '@/features/student/data/emptyAnswers'
 
-// The application draft, shared by every student screen. store/savedState.js keeps it in this
-// browser tab until the API is connected.
-const initialState = { ...emptyDraft, completedSteps: [] }
+// What the server does not have yet. Everything else comes from api.js, through useStudent.
+//   answers:         the eligibility check, done before signing up
+//   wantsWaitlist:   chose "Tell me when one is added" before signing up
+//   unfinishedAbout: step 2, left half filled in
+// store/savedState.js keeps it in this browser tab.
+const initialState = { answers: emptyAnswers, wantsWaitlist: false, unfinishedAbout: null }
 
 const studentSlice = createSlice({
   name: 'student',
   initialState,
   reducers: {
-    saveSection: (state, { payload: { section, values } }) => {
-      Object.assign(state[section], values)
+    saveAnswers: (state, { payload: answers }) => {
+      state.answers = answers
+      state.wantsWaitlist = false
     },
-    completeStep: (state, { payload: stepId }) => {
-      if (!state.completedSteps.includes(stepId)) state.completedSteps.push(stepId)
+    setWantsWaitlist: (state, { payload }) => {
+      state.wantsWaitlist = payload
     },
-    resetProgress: (state) => {
-      state.completedSteps = []
+    setUnfinishedAbout: (state, { payload: values }) => {
+      state.unfinishedAbout = values
     },
   },
   extraReducers: (builder) => {
@@ -25,6 +29,6 @@ const studentSlice = createSlice({
   },
 })
 
-export const { saveSection, completeStep, resetProgress } = studentSlice.actions
+export const { saveAnswers, setWantsWaitlist, setUnfinishedAbout } = studentSlice.actions
 export const selectStudent = (state) => state.student
 export default studentSlice.reducer

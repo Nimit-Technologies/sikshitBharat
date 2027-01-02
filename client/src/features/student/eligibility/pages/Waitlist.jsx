@@ -1,17 +1,14 @@
-import { useSelector } from 'react-redux'
 import { Navigate } from 'react-router-dom'
 import { Button, Notice, ScreenCard, SmallText } from '@/shared/components/common'
 import { Badge, Panel } from '@/features/student/components/common'
 import { formatMobile } from '@/shared/lib/mobile'
-import useAccount from '@/features/auth/hooks/useAccount'
 import useLogOut from '@/features/auth/hooks/useLogOut'
-import { selectStudent } from '@/features/student/slice'
+import useStudent from '@/features/student/hooks/useStudent'
 
 const Waitlist = () => {
-  const account = useAccount()
   const logOut = useLogOut('/student')
-  const { eligibility } = useSelector(selectStudent)
-  const { exam, state, isWaitlisted } = eligibility
+  const { eligibility, isWaitlisted, mobile, email } = useStudent()
+  const { exam, state } = eligibility
 
   if (!isWaitlisted) return <Navigate to="/student/home" replace />
 
@@ -36,7 +33,7 @@ const Waitlist = () => {
           {exam} · {state}
         </p>
         <SmallText>
-          We’ll send an SMS to {formatMobile(account.mobile)} and an email to {account.email}.
+          We’ll send an SMS to {formatMobile(mobile)} and an email to {email}.
         </SmallText>
       </Panel>
 

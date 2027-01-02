@@ -10,15 +10,15 @@ model ProgressEntry {
   applicationId    String
   reportDocumentId String?        @unique // optional institute report
   month            DateTime       @db.Date // first day of the month
-  attendancePct    Decimal        @db.Decimal(4, 1)
-  testsTaken       Int
-  avgScorePct      Decimal        @db.Decimal(4, 1)
+  attendancePct    Decimal?       @db.Decimal(4, 1)
+  testsTaken       Int?
+  avgScorePct      Decimal?       @db.Decimal(4, 1)
   rank             String? // e.g. 34 / 210
   subjectScores    Json
   mentorRemark     String?
   studentComment   String?
   status           ProgressStatus @default(ACTIVE)
-  submittedAt      DateTime? // on time or late
+  submittedAt      DateTime? // on time or late; null = draft
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
 

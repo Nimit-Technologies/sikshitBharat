@@ -1,8 +1,10 @@
+import { getStatusPath } from '@/features/student/lib/paths'
+
 // Navigation of the dashboard. `needsConsent` items open an application step, so they stay locked
 // until consent is given.
 const mainNavigation = [
   { label: 'Home', path: '/student/home' },
-  { label: 'Application', path: '/student/info-requested' },
+  { label: 'Application' },
   { label: 'Profile', path: '/student/about-you', needsConsent: true },
   { label: 'Education', path: '/student/school', needsConsent: true },
   { label: 'Exam and course', path: '/student/change-exam' },
@@ -12,15 +14,13 @@ const mainNavigation = [
   { label: 'Funding', path: '/student/funding' },
 ]
 
-export const getMainNavigation = (completedSteps, activeLabel) =>
+export const getMainNavigation = ({ completedSteps, status }, activeLabel) =>
   mainNavigation.map(({ needsConsent, ...item }) => {
     const isDisabled = Boolean(needsConsent) && !completedSteps.includes(1)
-    // Until the application is submitted, its page is the list of steps.
-    const isDraft = item.label === 'Application' && !completedSteps.includes(7)
 
     return {
       ...item,
-      path: isDraft ? '/student/application' : item.path,
+      path: item.path ?? getStatusPath(status),
       isActive: item.label === activeLabel,
       isDisabled,
       status: isDisabled ? 'Locked' : undefined,

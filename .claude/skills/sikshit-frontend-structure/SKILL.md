@@ -41,15 +41,16 @@ Everything a student sees or uses goes here:
 
 ```
 features/student/
-├── slice.js         the unsaved application draft
+├── api.js           every student endpoint (RTK Query)
+├── slice.js         only what the server does not have yet, such as answers given before sign-up
 ├── eligibility/     welcome, eligibility check, not eligible, no institute, waitlist,
 │                    and StudentSignIn and StudentVerifyMobile, which add student details to auth
 ├── application/     the application form: steps/, pages/, components/, data/, lib/
 ├── dashboard/       after approval: home, progress, monthly update, exam result, funding
 ├── components/      used by several student areas: form/, layout/, common/
-├── data/            screens (each page's title and step), options, navigation, sample data
-├── hooks/
-└── lib/
+├── data/            screens (each page's title and step), options, navigation, status labels
+├── hooks/           useStudent: the signed-in student and application, ready for the screens
+└── lib/             mappers.js is the only file that translates between API and form values
 ```
 
 Inside any other feature, create only what is needed:
@@ -98,7 +99,7 @@ If no feature fits, name the new feature after the business area, using the matc
 
 - There is one RTK Query API, in `store/api.js`. Do not create a second one, and do not call `fetch` or axios from components. `features/donor/api.js` is the example to copy.
 - Use a slice only for state the server does not own, such as unsaved multi-step form values. Register it in `store/index.js`.
-- `data/` holds static content only. The exceptions are `features/student/data/sampleStudent.js` and the sample account in `features/auth/slice.js`, used while only the UI is being built. Replace them with API data later, and do not add other sample data files.
+- `data/` holds static content only, never sample records.
 
 ## Pages and layout
 

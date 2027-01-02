@@ -88,11 +88,12 @@ The verifier calls the student and guardian, and confirms shared-phone consent. 
 
 ## Not built yet
 
-The client screens work without the API for now:
+The student screens use the API for everything above, except:
 
-- Drafts are kept in the browser tab only. Closing the tab or logging out clears them; the 30-day draft, its expiry and the SMS reminder need the API.
-- Any 6-digit OTP is accepted, for the student and the guardian.
-- Institutes and the dashboard figures are sample data.
+- **DigiLocker:** its button is switched off. Students type their marks and upload their documents.
+- **SMS reminders:** nothing is sent before a draft expires, when an institute is added for the waitlist, or when a monthly update is due.
+- **Half-filled steps:** the API saves only complete steps. Unsaved answers to "About you" stay in the browser tab; other steps have to be finished before leaving the page.
+- **Staff side:** approving institutes, verifying, listing, payouts and thank-you messages have no screens yet, so an application stays "Under verification" until its status is changed in the database.
 
 ## Not yet in the flow
 

@@ -7,6 +7,20 @@ export const DOWNLOAD_URL_TTL = 5 * 60
 // Version of the Terms and Privacy notice accepted at sign-up.
 export const TERMS_VERSION = 'v1'
 
+// Version of the consent text shown in step 1.
+export const CONSENT_VERSION = 'v1.1'
+
+export const DRAFT_DAYS = 30
+
+export const OTP_RESEND_SECONDS = 30
+export const OTP_MAX_ATTEMPTS = 5
+export const OTP_LOCK_MINUTES = 15
+
+export const MAX_UPLOAD_SIZE = '5mb'
+
+// Below this attendance, a monthly update is flagged AT_RISK.
+export const MIN_ATTENDANCE_PCT = 75
+
 // The Indian academic year starts in April (month index 3).
 export const ACADEMIC_YEAR_START_MONTH = 3
 
@@ -22,6 +36,22 @@ export const DEFAULT_ELIGIBILITY = {
 export const EXAM_ELIGIBILITY_DEFAULTS = {
   NEET: { minClass10Pct: 70 },
 }
+
+// Subjects of the monthly update. CUET uses the ones the student picked in step 4.
+export const EXAM_SUBJECTS = {
+  JEE: ['Physics', 'Chemistry', 'Mathematics'],
+  NEET: ['Physics', 'Chemistry', 'Biology'],
+}
+export const CUET_SUBJECTS = [
+  'English',
+  'Physics',
+  'Chemistry',
+  'Mathematics',
+  'Biology',
+  'Economics',
+  'Accountancy',
+  'General Test',
+]
 
 export const EXAMS = ['JEE', 'NEET', 'CUET']
 export const STUDENT_TYPES = ['CLASS_11', 'CLASS_12', 'DROPPER']

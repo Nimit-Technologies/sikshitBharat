@@ -1,13 +1,9 @@
 import { Button } from '@/shared/components/common'
 
-const DigilockerButton = ({ isFetched, onFetch }) => (
-  <Button
-    variant="outline"
-    className="min-h-11 px-3.5 py-2.5 text-sm desktop:min-h-0"
-    disabled={isFetched}
-    onClick={onFetch}
-  >
-    {isFetched ? 'Fetched from DigiLocker' : 'Fetch from DigiLocker'}
+// TODO: fetch the documents when the API supports DigiLocker.
+const DigilockerButton = () => (
+  <Button variant="outline" className="min-h-11 px-3.5 py-2.5 text-sm desktop:min-h-0" disabled>
+    DigiLocker: coming soon
   </Button>
 )
 
