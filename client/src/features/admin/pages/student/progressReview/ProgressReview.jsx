@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import FilterBar from '@/shared/components/list/FilterBar'
-import { applyFilters } from '@/shared/lib/listUtils'
+import FilterBar from '@/features/admin/components/list/FilterBar'
+import { applyFilters } from '@/features/admin/lib/listUtils'
 import ProgressReviewReports from '@/features/admin/components/student/progressReview/ProgressReviewReports'
 import { useGetProgressReviewQuery } from '@/features/admin/services/progressReviewApi'
 import { PROGRESS_STATUSES } from '@/features/admin/data/student/dummyProgressReview'
@@ -53,7 +53,7 @@ const withChangedStatus = (rows, changed) =>
 // Fetches the data here, filters and paginates it, and passes it to the design component as props.
 const ProgressReview = () => {
   const { data, isLoading, isError, refetch } = useGetProgressReviewQuery()
-  const [values, setValues] = useState({ month: THIS_MONTH })
+  const [chosen, setChosen] = useState({})
   const [pages, setPages] = useState({ monthly: 1, missing: 1, outcomes: 1 })
   // Status changed from the popup, by student id. Kept on screen until the API is connected.
   const [changedStatus, setChangedStatus] = useState({})
@@ -67,6 +67,10 @@ const ProgressReview = () => {
     [data, changedStatus],
   )
   const outcomes = data?.finalOutcomes ?? NO_ROWS
+
+  // Starts on the newest month with updates: early in a month, this month has none yet.
+  const latestMonth = monthly.reduce((latest, r) => (r.month > latest ? r.month : latest), '') || THIS_MONTH
+  const values = useMemo(() => ({ month: latestMonth, ...chosen }), [latestMonth, chosen])
 
   // Month options: every month in the data, plus this month, newest first.
   const filters = useMemo(() => {
@@ -84,17 +88,22 @@ const ProgressReview = () => {
   )
 
   const handleFilter = (key, value) => {
-    setValues((prev) => ({ ...prev, [key]: value }))
+    setChosen((prev) => ({ ...prev, [key]: value }))
     setPages({ monthly: 1, missing: 1, outcomes: 1 })
   }
 
-  const report = (key) => ({
-    rows: paginate(filtered[key], pages[key]),
-    page: pages[key],
-    pageSize: PAGE_SIZE,
-    total: filtered[key].length,
-    onPageChange: (page) => setPages((prev) => ({ ...prev, [key]: page })),
-  })
+  const report = (key) => {
+    const total = filtered[key].length
+    // A status change can shorten a filtered list and remove its last page.
+    const page = Math.min(pages[key], Math.max(1, Math.ceil(total / PAGE_SIZE)))
+    return {
+      rows: paginate(filtered[key], page),
+      page,
+      pageSize: PAGE_SIZE,
+      total,
+      onPageChange: (next) => setPages((prev) => ({ ...prev, [key]: next })),
+    }
+  }
 
   return (
     <section className="space-y-5 px-4 pb-6 sm:px-6 lg:px-8">

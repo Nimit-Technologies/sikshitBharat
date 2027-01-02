@@ -55,7 +55,9 @@ const Field = ({ label, value }) => (
 
 const ExamCourseDetails = ({ title = 'Exam and course', examCourse = {}, onApproveExamSwitch }) => {
   const e = examCourse
-  const canApprove = Boolean(onApproveExamSwitch) && e.examSwitch?.status === 'pending'
+  const isPending = e.examSwitch?.status === 'pending'
+  const canApprove = Boolean(onApproveExamSwitch) && isPending
+  const blockedReason = isPending ? 'Not connected yet' : 'No pending exam switch request'
 
   const fields = [
     ['Exam', e.exam],
@@ -75,7 +77,7 @@ const ExamCourseDetails = ({ title = 'Exam and course', examCourse = {}, onAppro
           size="lg"
           onClick={onApproveExamSwitch}
           disabled={!canApprove}
-          title={canApprove ? undefined : 'No pending exam switch request'}
+          title={canApprove ? undefined : blockedReason}
         >
           Approve exam switch
         </Button>

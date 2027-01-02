@@ -1,5 +1,5 @@
-import Pagination from '@/shared/components/list/Pagination'
-import { useListControls } from '@/shared/hooks/useListControls'
+import Pagination from '@/features/admin/components/list/Pagination'
+import { useListControls } from '@/features/admin/hooks/useListControls'
 import DropoutTable from '@/features/admin/components/student/dropOuts/DropoutTable'
 import { useGetDropoutsQuery } from '@/features/admin/services/dropoutApi'
 

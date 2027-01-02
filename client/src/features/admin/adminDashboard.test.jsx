@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -130,4 +130,48 @@ it('opens dropout details with the status history', async () => {
   await open('/admin-dashboard/dropouts/stu_008')
   await screen.findByText('Enrolled → Dropped', undefined, FIND)
   expect(screen.getByRole('heading', { level: 2, name: 'Pooja Meena' })).toBeTruthy()
+})
+
+it('opens the progress review on the newest month that has updates', async () => {
+  await open('/admin-dashboard/progress-review')
+  const month = await screen.findByLabelText('Month', undefined, FIND)
+  await waitFor(() => expect(month.value).toBe('2026-12'))
+  expect(screen.queryByText('No monthly updates match these filters.')).toBeNull()
+})
+
+it('keeps "Set status" in step with the status popup', async () => {
+  await open('/admin-dashboard/progress-review/stu_006')
+  const select = await screen.findByLabelText('Set status', undefined, FIND)
+  const next = select.value === 'Dropped' ? 'Active' : 'Dropped'
+  fireEvent.click(screen.getByRole('button', { name: select.value }))
+  const dialog = await screen.findByRole('dialog')
+  fireEvent.change(within(dialog).getByLabelText('New status'), { target: { value: next } })
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }))
+  expect(screen.getByLabelText('Set status').value).toBe(next)
+})
+
+it('opens the phone menu as a dialog that Escape closes', async () => {
+  await open('/admin-dashboard')
+  await pageTitle('Overview')
+  fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+  const menu = await screen.findByRole('dialog', { name: 'Menu' })
+  fireEvent.keyDown(menu, { key: 'Escape' })
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+})
+
+it('exports names that look like formulas as plain text', async () => {
+  let blob
+  URL.createObjectURL = (b) => ((blob = b), 'blob:csv')
+  URL.revokeObjectURL = vi.fn()
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  const { exportCsv } = await import('@/features/admin/lib/exportCsv')
+  exportCsv('students', [{ header: 'Name', value: (r) => r.name }], [{ name: '=1+1' }, { name: 'Das, A' }])
+  const text = await new Promise((resolve) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.readAsText(blob)
+  })
+  expect(text.split('\r\n').slice(1)).toEqual(["'=1+1", '"Das, A"'])
+  expect(click).toHaveBeenCalledOnce()
+  click.mockRestore()
 })

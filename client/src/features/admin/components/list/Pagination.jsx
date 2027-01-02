@@ -1,5 +1,5 @@
 import { Button } from '@/shared/components/ui/button'
-import { getPageNumbers } from '@/shared/lib/listUtils'
+import { getPageNumbers } from '@/features/admin/lib/listUtils'
 import { cn } from '@/shared/lib/utils'
 
 // "Showing 1–10 of 24" on the left; Previous, page numbers, Next on the right.

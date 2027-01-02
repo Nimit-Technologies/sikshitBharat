@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Button } from '@/shared/components/ui/button'
-import Pagination from '@/shared/components/list/Pagination'
-import StatusChange from '@/shared/components/status/StatusChange'
+import Pagination from '@/features/admin/components/list/Pagination'
+import StatusChange from '@/features/admin/components/status/StatusChange'
 
 // Progress review: the three reports (Monthly updates, Missing updates, Final outcomes),
 // each with its own pagination. Self-contained; it does no data fetching or filtering,

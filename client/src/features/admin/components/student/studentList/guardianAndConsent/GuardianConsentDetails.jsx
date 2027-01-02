@@ -85,7 +85,6 @@ const GuardianConsentDetails = ({
           View consent form
         </Button>
       </div>
-      {/* <p className="mb-4 text-sm">{DESCRIPTION}</p> */}
 
       <div className="space-y-5">
         <Section title="Guardian" fields={guardianFields} />

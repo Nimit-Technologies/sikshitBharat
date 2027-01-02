@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/shared/components/ui/button'
-import SearchInput from '@/shared/components/list/SearchInput'
-import FilterBar from '@/shared/components/list/FilterBar'
-import Pagination from '@/shared/components/list/Pagination'
-import { useListControls } from '@/shared/hooks/useListControls'
-import { uniqueOptions } from '@/shared/lib/listUtils'
-import { exportCsv } from '@/shared/lib/exportCsv'
-import StatusChange from '@/shared/components/status/StatusChange'
+import SearchInput from '@/features/admin/components/list/SearchInput'
+import FilterBar from '@/features/admin/components/list/FilterBar'
+import Pagination from '@/features/admin/components/list/Pagination'
+import { useListControls } from '@/features/admin/hooks/useListControls'
+import { uniqueOptions } from '@/features/admin/lib/listUtils'
+import { exportCsv } from '@/features/admin/lib/exportCsv'
+import StatusChange from '@/features/admin/components/status/StatusChange'
 import {
   STUDENT_STATUSES,
   STUDENT_TYPES,

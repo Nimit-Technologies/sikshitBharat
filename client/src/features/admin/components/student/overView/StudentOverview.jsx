@@ -1,4 +1,4 @@
-import Card from '@/shared/components/card/Card'
+import Card from '@/features/admin/components/card/Card'
 
 // Admin overview, built only from the shared Card:
 //   statusCounts: [{ label, value }]   one small Card each, inside the "Students by status" Card

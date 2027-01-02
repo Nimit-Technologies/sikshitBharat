@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
-import StatusChange from '@/shared/components/status/StatusChange'
+import StatusChange from '@/features/admin/components/status/StatusChange'
 import SponsorsDetails from '@/features/admin/components/student/sponsors/SponsorsDetails'
 import { useGetStudentSponsorsQuery } from '@/features/admin/services/studentApi'
 import {

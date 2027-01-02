@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { applyFilters, searchItems } from '@/shared/lib/listUtils'
+import { applyFilters, searchItems } from '@/features/admin/lib/listUtils'
 
 // State for a list page: search text, filter values and current page.
 // Changing the search or a filter goes back to page 1; changing a filter

@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/lib/utils'
-import StatusChange from '@/shared/components/status/StatusChange'
+import StatusChange from '@/features/admin/components/status/StatusChange'
 import {
   STUDENT_STATUSES,
   dummyStudents,
@@ -11,22 +11,8 @@ import {
 } from '@/features/admin/data/student/dummyStudents'
 import { TABS } from '@/features/admin/pages/student/studentList/profile/profileTabs'
 import { useGetStudentProfileQuery } from '@/features/admin/services/studentApi'
-const LIST_PATH = '/admin-dashboard/students'
 
-// `content` is the tab's component; tabs without one are not built yet.
-// `actionLabel` is the button at the top right of the tab heading.
-// const TABS = [
-//   { key: 'profile', label: 'Profile', content: StudentProfileTab, actionLabel: 'Edit (on request)' },
-//   { key: 'guardian', label: 'Guardian and consent' },
-//   { key: 'application', label: 'Application' },
-//   { key: 'education', label: 'Education' },
-//   { key: 'exam', label: 'Exam and course' },
-//   { key: 'fee', label: 'Fee need' },
-//   { key: 'documents', label: 'Documents' },
-//   { key: 'progress', label: 'Progress' },
-//   { key: 'sponsors', label: 'Sponsors' },
-//   { key: 'history', label: 'History' },
-// ]
+const LIST_PATH = '/admin-dashboard/students'
 
 const BackToList = () => (
   <Button variant="outline" asChild>

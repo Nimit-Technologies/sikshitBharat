@@ -58,7 +58,6 @@ const DocumentsDetails = ({ title = 'Documents', documents = [], onView, onVerif
               documents.map((doc) => (
                 <tr key={doc.id} className="border-b border-border align-top last:border-0">
                   <td className="px-3 py-2.5">{doc.name}</td>
-                  {/* <td className="px-3 py-2.5">{doc.extraFields || EMPTY}</td> */}
                   <td className="px-3 py-2.5">
                     {doc.status}
                     {doc.status === 'Rejected' && doc.remark && (

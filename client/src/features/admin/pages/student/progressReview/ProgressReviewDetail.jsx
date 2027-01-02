@@ -68,12 +68,15 @@ const ProgressReviewDetail = () => {
     course: examCourse.data.course,
   }
 
+  const status = changedStatus[studentId] ?? progress.data.status
+
   return (
     <section className="px-4 pb-6 sm:px-6 lg:px-8">
       <ProgressReviewDetails
-        key={studentId}
+        // Remounts when the status changes, so "Set status" always starts from the current one.
+        key={`${studentId}-${status}`}
         student={header}
-        progress={{ ...progress.data, status: changedStatus[studentId] ?? progress.data.status }}
+        progress={{ ...progress.data, status }}
         onStatusChange={handleStatusChange}
         onSaveStatus={handleStatusChange}
         month={searchParams.get('month')}

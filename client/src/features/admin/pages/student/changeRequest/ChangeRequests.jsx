@@ -1,6 +1,6 @@
-import FilterBar from '@/shared/components/list/FilterBar'
-import Pagination from '@/shared/components/list/Pagination'
-import { useListControls } from '@/shared/hooks/useListControls'
+import FilterBar from '@/features/admin/components/list/FilterBar'
+import Pagination from '@/features/admin/components/list/Pagination'
+import { useListControls } from '@/features/admin/hooks/useListControls'
 import ChangeRequestTable from '@/features/admin/components/student/changeRequest/ChangeRequestTable'
 import { useGetChangeRequestsQuery } from '@/features/admin/services/changeRequestApi'
 import { CHANGE_REQUEST_STATUSES } from '@/features/admin/data/student/dummyChangeRequests'
@@ -29,10 +29,6 @@ const ChangeRequests = () => {
 
   return (
     <section className="space-y-5 px-4 pb-6 sm:px-6 lg:px-8">
-      {/* <p className="text-sm text-muted-foreground">
-        Exam switch requests. Allowed once per year, before any fee is paid.
-      </p> */}
-
       <FilterBar filters={FILTERS} values={list.values} onChange={list.setFilter} />
 
       {isLoading ? (

@@ -2,8 +2,10 @@
 //   columns: [{ header: 'Name', value: (row) => row.name }]
 export function exportCsv(filename, columns, rows) {
   const escape = (v) => {
-    const s = v == null ? '' : String(v)
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+    let s = v == null ? '' : String(v)
+    // Excel runs text starting with these as a formula; the quote makes it plain text.
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
   const lines = [
     columns.map((c) => escape(c.header)).join(','),

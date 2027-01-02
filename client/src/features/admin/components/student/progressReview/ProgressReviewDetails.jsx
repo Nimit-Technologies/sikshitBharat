@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ChevronDown } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
-import StatusChange from '@/shared/components/status/StatusChange'
+import StatusChange from '@/features/admin/components/status/StatusChange'
 
 // Progress details: the whole design, self-contained. It does no data fetching;
 // the page passes everything in as props.
